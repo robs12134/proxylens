@@ -14,6 +14,8 @@ from urllib.parse import parse_qs
 
 from bs4 import BeautifulSoup
 
+from .protocols.grpc_proto import decode_grpc_body, is_grpc_content_type
+
 
 def _b64url_decode(segment: str) -> bytes:
     pad = "=" * ((4 - len(segment) % 4) % 4)
@@ -283,6 +285,11 @@ def body_to_text_and_dict(
     ct = (content_type or "").split(";", 1)[0].strip().lower()
     full_ct = content_type or ""
 
+    # gRPC & gRPC-Web (Protobuf wire decoding -> structured dictionary!)
+    if is_grpc_content_type(ct):
+        parsed_grpc = decode_grpc_body(content, full_ct)
+        return json.dumps(parsed_grpc, indent=2, ensure_ascii=False), parsed_grpc, "grpc"
+
     # Multipart form-data
     if ct.startswith("multipart/"):
         parsed = parse_multipart_to_dict(content, full_ct)
@@ -317,6 +324,10 @@ def body_to_text_and_dict(
                 "variables" in obj or "operationName" in obj
             ):
                 fmt = "graphql"
+            elif isinstance(obj, dict) and obj.get("jsonrpc") == "2.0":
+                fmt = "jsonrpc"
+            elif isinstance(obj, list) and obj and isinstance(obj[0], dict) and obj[0].get("jsonrpc") == "2.0":
+                fmt = "jsonrpc"
             return pretty, obj, fmt
         except Exception:
             pass

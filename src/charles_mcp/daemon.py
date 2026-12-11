@@ -32,17 +32,41 @@ from .rules import BreakpointCoordinator, RuleManager
 from .storage import SessionStore
 
 
-def _build_mitm_modes(rules_state: dict[str, Any]) -> list[str]:
+def _build_mitm_modes(rules_state: dict[str, Any], proxy_host: str = "127.0.0.1", proxy_port: int = 8888) -> list[str]:
     modes: list[str] = []
     up = rules_state.get("upstream_proxy", {})
     if up.get("enabled") and up.get("url"):
-        modes.append(f"upstream:{up['url']}")
+        modes.append(f"upstream:{up['url']}@{proxy_host}:{proxy_port}")
     else:
-        modes.append("regular")
+        modes.append(f"regular@{proxy_host}:{proxy_port}")
 
     for rp in rules_state.get("reverse_proxies", []):
         if rp.get("enabled", True) and rp.get("target_url") and rp.get("local_port"):
-            modes.append(f"reverse:{rp['target_url']}@{int(rp['local_port'])}")
+            modes.append(f"reverse:{rp['target_url']}@{proxy_host}:{int(rp['local_port'])}")
+
+    pl = rules_state.get("protocol_listeners", {})
+    if pl.get("socks5", {}).get("enabled"):
+        s_port = int(pl["socks5"].get("port", 1080))
+        modes.append(f"socks5@{proxy_host}:{s_port}")
+    if pl.get("dns", {}).get("enabled"):
+        d_port = int(pl["dns"].get("port", 5353))
+        modes.append(f"dns@{proxy_host}:{d_port}")
+    for svc in pl.get("services", []):
+        if not svc.get("enabled", True):
+            continue
+        proto = str(svc.get("protocol", "tcp")).lower()
+        t_host = svc.get("target_host")
+        t_port = svc.get("target_port")
+        l_port = svc.get("local_port")
+        if not (t_host and t_port and l_port):
+            continue
+        if proto in ("udp", "coap"):
+            scheme = "udp"
+        elif proto in ("tls", "mqtts") or svc.get("tls"):
+            scheme = "tls"
+        else:
+            scheme = "tcp"
+        modes.append(f"reverse:{scheme}://{t_host}:{int(t_port)}@{proxy_host}:{int(l_port)}")
     return modes
 
 
@@ -176,8 +200,8 @@ class ProxyDaemonApp:
         if not self.master:
             return
         self.master.options.ssl_insecure = bool(state["ssl_proxying"].get("ssl_insecure_upstream", False))
-        # Update modes (reverse proxies / upstream) if changed
-        desired_modes = _build_mitm_modes(state)
+        # Update modes (reverse proxies / upstream / socks5 / dns / mqtt / redis / coap) if changed
+        desired_modes = _build_mitm_modes(state, self.proxy_host, self.proxy_port)
         if list(self.master.options.mode) != desired_modes:
             try:
                 self.master.options.mode = desired_modes
@@ -232,7 +256,7 @@ class ProxyDaemonApp:
             listen_host=self.proxy_host,
             listen_port=self.proxy_port,
             confdir=str(self.ca.ca_dir),
-            mode=_build_mitm_modes(self.rules.state),
+            mode=_build_mitm_modes(self.rules.state, self.proxy_host, self.proxy_port),
             ssl_insecure=bool(self.rules.state["ssl_proxying"].get("ssl_insecure_upstream", False)),
             http2=True,
         )

@@ -22,6 +22,7 @@ from .dict_converter import (
     infer_schema,
     parse_headers_metadata,
 )
+from .protocols.ws_subprotocols import decode_websocket_payload
 
 
 def _slugify(value: str, max_len: int = 42) -> str:
@@ -512,8 +513,9 @@ class SessionStore:
         direction: str,
         is_text: bool,
         content: bytes,
+        rules_applied: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Append a live WebSocket message frame to websocket_frames.jsonl."""
+        """Append a live WebSocket message frame (with Socket.IO/SignalR/GraphQL-WS/STOMP/MQTT-WS auto-decoding)."""
         fdir = Path(flow_dir)
         fdir.mkdir(parents=True, exist_ok=True)
         entry: dict[str, Any] = {
@@ -522,6 +524,12 @@ class SessionStore:
             "is_text": is_text,
             "size_bytes": len(content),
         }
+        if rules_applied:
+            entry["rules_applied"] = rules_applied
+        decoded = decode_websocket_payload(content, is_text)
+        if decoded:
+            entry["subprotocol"] = decoded.get("subprotocol")
+            entry["decoded"] = decoded
         if is_text:
             text = content.decode("utf-8", errors="replace")
             entry["text"] = text
@@ -532,11 +540,174 @@ class SessionStore:
         else:
             import base64
 
-            entry["base64"] = base64.b64encode(content).decode("ascii")
+            entry["base64"] = base64.b64encode(content[:1024]).decode("ascii")
         with self._lock:
             with (fdir / "websocket_frames.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
         return entry
+
+    def start_protocol_flow(
+        self,
+        *,
+        protocol: str,
+        transport: str,
+        host: str,
+        port: int,
+        client_addr: str = "",
+        ssl_intercepted: bool = False,
+        rules_applied: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Create a filesystem flow directory and index entry for a non-HTTP protocol connection (MQTT/Redis/CoAP/TCP/UDP)."""
+        with self._lock:
+            sdir = self.active_dir
+            seq = self._next_seq(sdir)
+            flow_id = f"f{seq:06d}_{uuid.uuid4().hex[:6]}"
+            proto_upper = protocol.upper()
+            dir_name = f"{seq:06d}_{proto_upper}_{_slugify(host, 40)}_{port}"
+            flow_dir = sdir / "flows" / dir_name
+            flow_dir.mkdir(parents=True, exist_ok=True)
+
+            ts = _utc_now()
+            url = f"{protocol.lower()}://{host}:{port}"
+            meta = {
+                "seq": seq,
+                "flow_id": flow_id,
+                "timestamp": ts,
+                "method": proto_upper,
+                "protocol": protocol.lower(),
+                "transport": transport.lower(),
+                "scheme": protocol.lower(),
+                "host": host,
+                "port": port,
+                "path": "",
+                "query": "",
+                "url": url,
+                "status_code": 200,
+                "reason": f"{proto_upper} Stream",
+                "mime_type": f"protocol/{protocol.lower()}",
+                "ssl_intercepted": ssl_intercepted,
+                "client_addr": client_addr,
+                "request_size": 0,
+                "response_size": 0,
+                "duration_ms": 0.0,
+                "rules_applied": rules_applied or [],
+                "tags": [protocol.lower(), transport.lower()],
+                "notes": "",
+                "flow_dir": str(flow_dir),
+                "files": {
+                    "meta": str(flow_dir / "meta.json"),
+                    "protocol_frames": str(flow_dir / "protocol_frames.jsonl"),
+                },
+            }
+            (flow_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            (flow_dir / "protocol_frames.jsonl").touch(exist_ok=True)
+            self._create_by_host_symlink(sdir, host, flow_dir, f"{seq:06d}_{proto_upper}_{port}")
+
+            index_row = {
+                "seq": seq,
+                "flow_id": flow_id,
+                "ts": ts,
+                "method": proto_upper,
+                "protocol": protocol.lower(),
+                "scheme": protocol.lower(),
+                "host": host,
+                "port": port,
+                "path": "",
+                "url": url,
+                "status": 200,
+                "mime": f"protocol/{protocol.lower()}",
+                "req_bytes": 0,
+                "resp_bytes": 0,
+                "duration_ms": 0.0,
+                "ssl_intercepted": ssl_intercepted,
+                "rules_applied": rules_applied or [],
+                "flow_dir": str(flow_dir),
+            }
+            with (sdir / "index.jsonl").open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(index_row, ensure_ascii=False) + "\n")
+            return index_row
+
+    def append_protocol_frame(
+        self,
+        flow_dir: str | Path,
+        *,
+        direction: str,
+        protocol: str,
+        decoded: dict[str, Any],
+        size_bytes: int,
+        rules_applied: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Append a decoded TCP/TLS/UDP/MQTT/Redis/CoAP frame to protocol_frames.jsonl and keep response_body.txt/dict synced."""
+        fdir = Path(flow_dir)
+        fdir.mkdir(parents=True, exist_ok=True)
+        entry: dict[str, Any] = {
+            "ts": _utc_now(),
+            "direction": direction,
+            "protocol": protocol.lower(),
+            "size_bytes": size_bytes,
+            "decoded": decoded,
+        }
+        if rules_applied:
+            entry["rules_applied"] = rules_applied
+        with self._lock:
+            pfile = fdir / "protocol_frames.jsonl"
+            with pfile.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            # Also maintain grep-friendly & Inspector-friendly pretty text + dict snapshot
+            all_frames = [json.loads(l) for l in pfile.read_text(encoding="utf-8").splitlines() if l.strip()]
+            pretty = json.dumps(all_frames, indent=2, ensure_ascii=False)
+            (fdir / "response_body.txt").write_text(pretty + "\n", encoding="utf-8")
+            summary_dict = {"_format": protocol.lower(), "frame_count": len(all_frames), "frames": all_frames}
+            (fdir / "response_dict.json").write_text(json.dumps(summary_dict, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            (fdir / "response_schema.json").write_text(
+                json.dumps(infer_schema(summary_dict), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+            meta_p = fdir / "meta.json"
+            if meta_p.is_file():
+                meta = json.loads(meta_p.read_text(encoding="utf-8"))
+                if direction == "client->server":
+                    meta["request_size"] = int(meta.get("request_size", 0)) + size_bytes
+                else:
+                    meta["response_size"] = int(meta.get("response_size", 0)) + size_bytes
+                if rules_applied:
+                    meta["rules_applied"] = sorted(set(meta.get("rules_applied", [])) | set(rules_applied))
+                meta["frame_count"] = len(all_frames)
+                meta_p.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        return entry
+
+    def record_dns_flow(
+        self,
+        *,
+        qname: str,
+        qtype: str,
+        answers: list[dict[str, Any]],
+        response_code: str = "NOERROR",
+        duration_ms: float = 0.0,
+        client_addr: str = "",
+        rules_applied: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Persist a captured DNS Proxy query/response into the session store."""
+        payload = {
+            "_format": "dns",
+            "query": {"name": qname, "type": qtype},
+            "response_code": response_code,
+            "answers": answers,
+        }
+        return self.record_http_flow(
+            method="DNS",
+            url=f"dns://{qname}/{qtype}",
+            http_version="DNS",
+            request_headers=[("Query-Name", qname), ("Query-Type", qtype)],
+            request_body=json.dumps({"name": qname, "type": qtype}).encode("utf-8"),
+            status_code=200 if response_code == "NOERROR" else 404,
+            reason=response_code,
+            response_headers=[("Content-Type", "application/json")],
+            response_body=json.dumps(payload, indent=2).encode("utf-8"),
+            duration_ms=duration_ms,
+            ssl_intercepted=False,
+            client_addr=client_addr,
+            rules_applied=rules_applied,
+        )
 
     def load_index(self, session_dir: Path | None = None) -> list[dict[str, Any]]:
         sdir = session_dir or self.active_dir
@@ -776,13 +947,14 @@ class SessionStore:
         compiled = re.compile(pattern if regex else re.escape(pattern), flags)
 
         target_files_by_scope = {
-            "all": ["request_raw.http", "request_body.txt", "response_raw.http", "response_body.txt", "websocket_frames.jsonl"],
+            "all": ["request_raw.http", "request_body.txt", "response_raw.http", "response_body.txt", "websocket_frames.jsonl", "protocol_frames.jsonl"],
             "headers": ["request_raw.http", "response_raw.http"],
             "request": ["request_raw.http", "request_body.txt"],
             "response": ["response_raw.http", "response_body.txt"],
             "response_body": ["response_body.txt"],
             "request_body": ["request_body.txt"],
             "ws": ["websocket_frames.jsonl"],
+            "protocol": ["protocol_frames.jsonl"],
         }
         filenames = target_files_by_scope.get(scope, target_files_by_scope["all"])
 

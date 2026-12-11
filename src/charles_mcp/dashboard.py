@@ -242,6 +242,11 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     .m-PUT, .m-PATCH { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .m-DELETE { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
     .m-CONNECT { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .m-MQTT, .m-MQTTS { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .m-REDIS { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .m-COAP, .m-UDP { background: rgba(20, 184, 166, 0.2); color: #5eead4; }
+    .m-DNS { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .m-TCP, .m-STOMP { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
     .st-2xx { color: #34d399; font-weight: 700; }
     .st-3xx { color: #38bdf8; font-weight: 700; }
     .st-4xx { color: #fbbf24; font-weight: 700; }
@@ -449,6 +454,18 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       if (rules.throttle && rules.throttle.enabled) {
         const lbl = rules.throttle.preset || (rules.throttle.latency_ms + "ms");
         items.push(`<div class="rule-pill"><span>${lbl}</span><span class="rule-tag tag-thr">Throttle</span></div>`);
+      }
+      const pl = rules.protocol_listeners || {};
+      if (pl.socks5 && pl.socks5.enabled) {
+        items.push(`<div class="rule-pill"><span>SOCKS5 :${pl.socks5.port}</span><span class="rule-tag tag-ssl">SOCKS5</span></div>`);
+      }
+      if (pl.dns && pl.dns.enabled) {
+        items.push(`<div class="rule-pill"><span>DNS :${pl.dns.port}</span><span class="rule-tag tag-ssl">DNS</span></div>`);
+      }
+      for (const svc of (pl.services || [])) {
+        if (svc.enabled !== false) {
+          items.push(`<div class="rule-pill"><span>:${svc.local_port} → ${svc.target_host}:${svc.target_port}</span><span class="rule-tag tag-mock">${svc.protocol}</span></div>`);
+        }
       }
       box.innerHTML = items.length ? items.join("") : '<div style="color:var(--muted);font-size:12px;padding:4px;">No active rules</div>';
     }

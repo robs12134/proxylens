@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxylens"
-version = "1.0.0"
+version = "1.1.0"
 description = "ProxyLens — Enterprise AI-native HTTP/HTTPS/HTTP2/WebSocket debugging proxy MCP server with selective SSL, Map Local/Remote, Rewrites, Breakpoints, Throttling, Live Web Inspector, Chrome & Android/iOS setup."
 readme = "README.md"
 license = { file = "LICENSE" }

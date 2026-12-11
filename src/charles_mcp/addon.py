@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import mimetypes
 import random
@@ -13,10 +14,16 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from mitmproxy import connection, http, tls
+from mitmproxy import connection, dns, http, tcp, tls, udp
 from mitmproxy.proxy import server_hooks
 
 from .ca import CAManager, MAGIC_HOSTS
+from .protocols import (
+    decode_tcp_payload,
+    decode_udp_payload,
+    decode_websocket_payload,
+    rewrite_mqtt_publish_bytes,
+)
 from .rules import BreakpointCoordinator, RuleManager
 from .storage import SessionStore
 
@@ -636,14 +643,119 @@ class CharlesAddon:
         flow.metadata["charles_saved_flow_dir"] = row["flow_dir"]
         flow.metadata["charles_saved_flow_id"] = row["flow_id"]
 
-    # ---------- WebSocket Message Capture ----------
-    def websocket_message(self, flow: http.HTTPFlow) -> None:
+    # ---------- Protocol Mutation Helper (MQTT / WS / Socket.IO / TCP / UDP) ----------
+    async def _apply_protocol_rules(
+        self,
+        *,
+        protocol: str,
+        direction: str,
+        content: bytes,
+        is_text: bool = False,
+    ) -> tuple[bytes, bool, list[str]]:
+        """Evaluate live protocol_rules: supports MQTT topic rewrite/drop, WS/Socket.IO/TCP/UDP rewrite/drop/delay."""
+        rules_hit: list[str] = []
+        cur = content
+        dropped = False
+        matching = self.rules.get_matching_protocol_rules(protocol, direction)
+        for rule in matching:
+            act = (rule.get("action") or "rewrite").lower()
+            rid = rule.get("id", "pr")
+            delay_ms = float(rule.get("delay_ms") or 0)
+
+            # MQTT topic-aware rule
+            if protocol in ("mqtt", "mqtts", "mqtt-ws"):
+                new_b, changed, topics = rewrite_mqtt_publish_bytes(
+                    cur,
+                    topic_filter=rule.get("topic") or "#",
+                    match_text=rule.get("match_text"),
+                    replace_text=rule.get("replace_text"),
+                    replace_payload=rule.get("replace_payload"),
+                    regex=bool(rule.get("regex")),
+                    drop=(act == "drop"),
+                )
+                if topics:
+                    if delay_ms > 0:
+                        await asyncio.sleep(min(delay_ms / 1000.0, 30.0))
+                        rules_hit.append(f"proto_delay:{rid}")
+                    if act == "drop" and changed:
+                        rules_hit.append(f"proto_drop:{rid}")
+                        if not new_b:
+                            return b"", True, rules_hit
+                        cur = new_b
+                    elif changed:
+                        cur = new_b
+                        rules_hit.append(f"proto_rewrite:{rid}")
+                continue
+
+            # Textual / generic frame matching (Socket.IO event, regex/substring match)
+            text = cur.decode("utf-8", errors="replace")
+            ev_filter = rule.get("event")
+            if ev_filter:
+                dec = decode_websocket_payload(cur, is_text) if is_text else None
+                ev_name = (dec or {}).get("event") or (dec or {}).get("message_type") or (dec or {}).get("command")
+                if ev_name != ev_filter:
+                    continue
+
+            match_text = rule.get("match_text")
+            matched = True
+            if match_text is not None:
+                if rule.get("regex"):
+                    matched = bool(re.search(match_text, text))
+                else:
+                    matched = match_text in text
+            if not matched:
+                continue
+
+            if delay_ms > 0:
+                await asyncio.sleep(min(delay_ms / 1000.0, 30.0))
+                rules_hit.append(f"proto_delay:{rid}")
+
+            if act == "drop":
+                rules_hit.append(f"proto_drop:{rid}")
+                return b"", True, rules_hit
+
+            if act == "rewrite":
+                if rule.get("replace_payload") is not None:
+                    rp = rule["replace_payload"]
+                    cur = (json.dumps(rp, ensure_ascii=False) if isinstance(rp, (dict, list)) else str(rp)).encode("utf-8")
+                    rules_hit.append(f"proto_rewrite:{rid}")
+                elif match_text is not None:
+                    if rule.get("regex"):
+                        new_txt = re.sub(match_text, str(rule.get("replace_text") or ""), text)
+                    else:
+                        new_txt = text.replace(match_text, str(rule.get("replace_text") or ""))
+                    if new_txt != text:
+                        cur = new_txt.encode("utf-8")
+                        rules_hit.append(f"proto_rewrite:{rid}")
+
+        return cur, dropped, rules_hit
+
+    # ---------- WebSocket Message Capture (+ Subprotocol Decoding & Live Rules) ----------
+    async def websocket_message(self, flow: http.HTTPFlow) -> None:
         if not flow.websocket or not flow.websocket.messages:
             return
         msg = flow.websocket.messages[-1]
+        direction = "client->server" if msg.from_client else "server->client"
+
+        dec = decode_websocket_payload(msg.content, msg.is_text)
+        proto_name = (dec or {}).get("subprotocol") or "ws"
+        # Evaluate protocol rules for both specific subprotocol (e.g. socket.io, mqtt-ws) and generic 'ws'
+        new_bytes, dropped, rules_hit = await self._apply_protocol_rules(
+            protocol=proto_name, direction=direction, content=msg.content, is_text=msg.is_text
+        )
+        if not dropped and proto_name != "ws":
+            new_bytes, dropped, extra_hits = await self._apply_protocol_rules(
+                protocol="ws", direction=direction, content=new_bytes, is_text=msg.is_text
+            )
+            rules_hit.extend(extra_hits)
+
+        if dropped:
+            msg.drop()
+        elif new_bytes != msg.content:
+            msg.content = new_bytes
+
         flow_dir = flow.metadata.get("charles_saved_flow_dir")
         if not flow_dir:
-            # Persist handshake flow first if needed
             row = self.store.record_http_flow(
                 method=flow.request.method,
                 url=flow.request.pretty_url,
@@ -662,9 +774,177 @@ class CharlesAddon:
 
         self.store.append_websocket_frame(
             flow_dir,
-            direction="client->server" if msg.from_client else "server->client",
+            direction=direction,
             is_text=msg.is_text,
             content=msg.content,
+            rules_applied=rules_hit,
+        )
+
+    # ---------- Raw TCP / TLS / MQTT / Redis / STOMP Interception ----------
+    async def tcp_message(self, flow: tcp.TCPFlow) -> None:
+        if not flow.messages:
+            return
+        msg = flow.messages[-1]
+        direction = "client->server" if msg.from_client else "server->client"
+        srv_host, srv_port = (flow.server_conn.address[0], flow.server_conn.address[1]) if flow.server_conn and flow.server_conn.address else ("unknown", 0)
+        local_port = flow.client_conn.sockname[1] if flow.client_conn and flow.client_conn.sockname else None
+        if self._is_control_plane(srv_host, srv_port) or not self.rules.should_record(srv_host, srv_port):
+            return
+
+        hint = flow.metadata.get("proxylens_protocol") or self.rules.get_protocol_hint_for_port(srv_host, srv_port, local_port)
+        decoded = decode_tcp_payload(msg.content, protocol_hint=hint)
+        detected_proto = decoded.get("protocol") or hint or "tcp"
+        flow.metadata["proxylens_protocol"] = detected_proto
+
+        new_bytes, dropped, rules_hit = await self._apply_protocol_rules(
+            protocol=detected_proto, direction=direction, content=msg.content, is_text=False
+        )
+        if dropped:
+            msg.content = b""
+        elif new_bytes != msg.content:
+            msg.content = new_bytes
+            decoded = decode_tcp_payload(msg.content, protocol_hint=detected_proto)
+
+        flow_dir = flow.metadata.get("charles_saved_flow_dir")
+        if not flow_dir:
+            client_peer = f"{flow.client_conn.peername[0]}:{flow.client_conn.peername[1]}" if flow.client_conn and flow.client_conn.peername else ""
+            row = self.store.start_protocol_flow(
+                protocol=detected_proto,
+                transport="tls" if (flow.server_conn and flow.server_conn.tls_established) else "tcp",
+                host=srv_host,
+                port=srv_port,
+                client_addr=client_peer,
+                ssl_intercepted=bool(flow.server_conn and flow.server_conn.tls_established),
+                rules_applied=rules_hit,
+            )
+            flow_dir = row["flow_dir"]
+            flow.metadata["charles_saved_flow_dir"] = flow_dir
+
+        self.store.append_protocol_frame(
+            flow_dir,
+            direction=direction,
+            protocol=detected_proto,
+            decoded=decoded,
+            size_bytes=len(msg.content),
+            rules_applied=rules_hit,
+        )
+
+    # ---------- Raw UDP / CoAP Interception ----------
+    async def udp_message(self, flow: udp.UDPFlow) -> None:
+        if not flow.messages:
+            return
+        msg = flow.messages[-1]
+        direction = "client->server" if msg.from_client else "server->client"
+        srv_host, srv_port = (flow.server_conn.address[0], flow.server_conn.address[1]) if flow.server_conn and flow.server_conn.address else ("unknown", 0)
+        local_port = flow.client_conn.sockname[1] if flow.client_conn and flow.client_conn.sockname else None
+        if not self.rules.should_record(srv_host, srv_port):
+            return
+
+        hint = flow.metadata.get("proxylens_protocol") or self.rules.get_protocol_hint_for_port(srv_host, srv_port, local_port)
+        decoded = decode_udp_payload(msg.content, protocol_hint=hint)
+        detected_proto = decoded.get("protocol") or hint or "udp"
+        flow.metadata["proxylens_protocol"] = detected_proto
+
+        new_bytes, dropped, rules_hit = await self._apply_protocol_rules(
+            protocol=detected_proto, direction=direction, content=msg.content, is_text=False
+        )
+        if dropped:
+            msg.content = b""
+        elif new_bytes != msg.content:
+            msg.content = new_bytes
+            decoded = decode_udp_payload(msg.content, protocol_hint=detected_proto)
+
+        flow_dir = flow.metadata.get("charles_saved_flow_dir")
+        if not flow_dir:
+            client_peer = f"{flow.client_conn.peername[0]}:{flow.client_conn.peername[1]}" if flow.client_conn and flow.client_conn.peername else ""
+            row = self.store.start_protocol_flow(
+                protocol=detected_proto,
+                transport="udp",
+                host=srv_host,
+                port=srv_port,
+                client_addr=client_peer,
+                rules_applied=rules_hit,
+            )
+            flow_dir = row["flow_dir"]
+            flow.metadata["charles_saved_flow_dir"] = flow_dir
+
+        self.store.append_protocol_frame(
+            flow_dir,
+            direction=direction,
+            protocol=detected_proto,
+            decoded=decoded,
+            size_bytes=len(msg.content),
+            rules_applied=rules_hit,
+        )
+
+    # ---------- DNS Proxy Interception & Live DNS Spoofing ----------
+    def dns_request(self, flow: dns.DNSFlow) -> None:
+        flow.metadata["charles_start_ts"] = time.perf_counter()
+        flow.metadata["charles_rules"] = []
+        q = flow.request.question
+        if not q:
+            return
+        qname = q.name.rstrip(".")
+        spoof = self.rules.resolve_dns_spoof(qname, 53)
+        if spoof:
+            target_ip, _tport, rule_id = spoof
+            try:
+                ip_obj = ipaddress.ip_address(target_ip)
+                if ip_obj.version == 4 and q.type == dns.types.A:
+                    flow.response = flow.request.succeed([dns.ResourceRecord.A(q.name, ip_obj, ttl=60)])
+                    flow.metadata["charles_rules"].append(f"dns_spoof:{rule_id}")
+                elif ip_obj.version == 6 and q.type == dns.types.AAAA:
+                    flow.response = flow.request.succeed([dns.ResourceRecord.AAAA(q.name, ip_obj, ttl=60)])
+                    flow.metadata["charles_rules"].append(f"dns_spoof:{rule_id}")
+            except Exception:
+                pass
+
+    def dns_response(self, flow: dns.DNSFlow) -> None:
+        q = flow.request.question
+        if not q:
+            return
+        qname = q.name.rstrip(".")
+        if not self.rules.should_record(qname, 53):
+            return
+        qtype = dns.types.to_str(q.type)
+        answers: list[dict[str, Any]] = []
+        rcode = "NOERROR"
+        if flow.response:
+            rcode = dns.response_codes.to_str(flow.response.response_code)
+            for ans in flow.response.answers:
+                val = None
+                try:
+                    if ans.type == dns.types.A:
+                        val = str(ans.ipv4_address)
+                    elif ans.type == dns.types.AAAA:
+                        val = str(ans.ipv6_address)
+                    elif ans.type in (dns.types.CNAME, dns.types.PTR):
+                        val = ans.domain_name
+                    elif ans.type == dns.types.TXT:
+                        val = ans.text
+                    else:
+                        val = ans.data.hex()
+                except Exception:
+                    val = repr(ans.data)
+                answers.append(
+                    {
+                        "name": ans.name,
+                        "type": dns.types.to_str(ans.type),
+                        "ttl": ans.ttl,
+                        "data": val,
+                    }
+                )
+        start_ts = flow.metadata.get("charles_start_ts")
+        dur_ms = (time.perf_counter() - start_ts) * 1000.0 if start_ts else 0.0
+        client_peer = f"{flow.client_conn.peername[0]}:{flow.client_conn.peername[1]}" if flow.client_conn and flow.client_conn.peername else ""
+        self.store.record_dns_flow(
+            qname=qname,
+            qtype=qtype,
+            answers=answers,
+            response_code=rcode,
+            duration_ms=dur_ms,
+            client_addr=client_peer,
+            rules_applied=flow.metadata.get("charles_rules", []),
         )
 
     # ---------- Error Capture ----------

@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <strong>Enterprise-grade HTTP/HTTPS/HTTP2/WebSocket debugging proxy for AI agents and engineering teams — with full Charles Proxy &amp; Proxyman parity, live Web Inspector, filesystem-first grep/dict capture, and automated Chrome &amp; mobile QA setup.</strong>
+  <strong>Enterprise-grade multi-protocol debugging proxy for AI agents and engineering teams — supporting HTTP/1.1, HTTP/2, HTTPS, WebSockets, SSE, MQTT/MQTTS, gRPC/Protobuf, Socket.IO, GraphQL-WS, SignalR, STOMP, JSON-RPC/MCP, Redis RESP, CoAP/UDP, DNS Proxy, and SOCKS5.</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+" />
-  <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio%20(29%20Tools)-6366f1?style=flat-square" alt="MCP Stdio 29 Tools" />
-  <img src="https://img.shields.io/badge/Transport-HTTP%2F2%20%7C%20TLS%201.3%20%7C%20WS%20%7C%20SSE-0891b2?style=flat-square" alt="HTTP/2 TLS 1.3 WebSockets SSE" />
-  <img src="https://img.shields.io/badge/Clients-Chrome%20%7C%20Android%20%7C%20iOS-10b981?style=flat-square" alt="Chrome Android iOS" />
+  <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio%20(32%20Tools)-6366f1?style=flat-square" alt="MCP Stdio 32 Tools" />
+  <img src="https://img.shields.io/badge/Protocols-HTTP%2F2%20%7C%20MQTT%20%7C%20gRPC%20%7C%20WS%20%7C%20DNS%20%7C%20SOCKS5%20%7C%20CoAP-0891b2?style=flat-square" alt="Multi-Protocol" />
+  <img src="https://img.shields.io/badge/Clients-Chrome%20%7C%20Android%20%7C%20iOS%20%7C%20IoT-10b981?style=flat-square" alt="Chrome Android iOS IoT" />
   <img src="https://img.shields.io/badge/UI-Live%20Web%20Inspector-a855f7?style=flat-square" alt="Live Web Inspector" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -187,7 +187,42 @@ uv run proxylens mobile cli_snippets
 
 ---
 
-## Complete MCP Tool Reference (29 Tools)
+## Multi-Protocol Support (Web, Mobile, IoT, Real-Time & Microservices)
+
+Beyond full Charles Proxy & Proxyman HTTP/HTTPS parity, ProxyLens natively decodes, indexes, greps, rewrites, drops, throttles, and replays **10+ application & transport protocols**:
+
+| Protocol | Transport / Listener | Native Wire Decoding | Live Rewrite / Mock / Replay |
+| :--- | :--- | :--- | :--- |
+| **HTTP/1.1, HTTP/2 & HTTPS** | Regular, Reverse, Upstream, SOCKS5 | Headers, Cookies, JWTs, JSON, GraphQL, SSE, Form, Multipart, XML, HTML | Map Local/Remote, Rewrite, Breakpoints, Script Hooks, Throttle |
+| **MQTT 3.1.1 & 5.0** | `reverse:tcp`, `reverse:tls` (MQTTS), MQTT-over-WS | All 15 control packets (`CONNECT`, `PUBLISH` + JSON dict, `SUBSCRIBE`, etc.) | Topic wildcard (`+`/`#`) payload rewrite, drop, delay, `mqtt_publish` |
+| **gRPC & gRPC-Web** | HTTP/2 & HTTP/1.1 (`application/grpc*`) | 5-byte frame + gzip + schemaless Protobuf wire decoder (no `.proto` needed) | `traffic_grep`, `traffic_query_dict`, Rewrite, Replay |
+| **Socket.IO / Engine.IO** | WebSocket (`websocket_message`) | Packet type, namespace, `event` name, `ack_id`, args dict | Live event payload rewrite, drop, delay |
+| **GraphQL-WS, SignalR & STOMP** | WebSocket & TCP | Operation IDs, subscriptions, SignalR invocations, STOMP headers & bodies | Frame rewrite, drop, delay |
+| **JSON-RPC 2.0 & MCP** | HTTP/HTTPS, SSE & WS | Method, params, id, result/error dicts (single & batch) | Map Local, Rewrite, Breakpoints |
+| **DNS Proxy** | `dns@<port>` (UDP + TCP) | Query name/type (`A`/`AAAA`/`CNAME`/`TXT`/`SRV`), answers, TTL | Live `dns_spoof` answers + `dns_query` tool |
+| **Redis (RESP2 / RESP3)** | `reverse:tcp` / SOCKS5 | Commands (`GET`, `SET`, `PUBLISH`, `HGETALL`, etc.) & typed replies | Grep, rewrite, drop, `tcp_send` |
+| **CoAP (RFC 7252) & Raw UDP** | `reverse:udp` | Type (CON/NON/ACK/RST), method/code, token, URI-Path, JSON payload | Grep, rewrite, drop, `udp_send` |
+| **SOCKS5 & Raw TCP / TLS** | `socks5@<port>`, `reverse:tcp/tls` | Auto-detection + UTF-8/Hex/Base64 fallback | Regex/literal rewrite, drop, delay, `tcp_send` |
+
+```python
+# Enable MQTT (TCP), Redis, CoAP (UDP), DNS Proxy & SOCKS5 simultaneously
+protocol_listeners(action="add", protocol="mqtt", local_port=18830, target_host="127.0.0.1", target_port=1883)
+protocol_listeners(action="add", protocol="redis", local_port=16379, target_host="127.0.0.1", target_port=6379)
+protocol_listeners(action="add", protocol="coap", local_port=56830, target_host="127.0.0.1", target_port=5683)
+protocol_listeners(action="enable_dns", port=5353)
+protocol_listeners(action="enable_socks5", port=1080)
+
+# Live MQTT topic wildcard rewrite (auto-recalculates MQTT Remaining Length!)
+protocol_rules(action="add", protocol="mqtt", topic="sensors/+/temp", rule_action="rewrite", replace_payload={"temp": 99.9})
+
+# Publish a live MQTT test message or filter captured frames by topic
+protocol_inspect_replay(action="mqtt_publish", port=18830, topic="sensors/lab/temp", payload={"temp": 22.5}, qos=1)
+protocol_inspect_replay(action="list_frames", protocol="mqtt", topic="sensors/+/temp")
+```
+
+---
+
+## Complete MCP Tool Reference (32 Tools)
 
 | Category | Tool | Capabilities |
 | :--- | :--- | :--- |
@@ -220,6 +255,9 @@ uv run proxylens mobile cli_snippets
 | | `mirror_tool` | Automatically save live responses to a local URL-mirrored folder tree ready for `map_local` |
 | **Replay & I/O** | `request_compose_repeat` | Compose new/cloned requests, Repeat flows, and Repeat Advanced concurrent load tests (`p50`/`p95`/`p99`) |
 | | `import_export` | HAR 1.2 export/import, cURL export/parse, Python/JS code snippet export, and portable Rule Profile save/load |
+| **Multi-Protocol** | `protocol_listeners` | Enable/disable SOCKS5, DNS Proxy, and TCP/TLS/UDP listeners for MQTT/MQTTS, Redis, CoAP, STOMP, or custom TCP/UDP |
+| | `protocol_rules` | Live MQTT topic wildcard (`+`/`#`) rewrite/drop, Socket.IO/WS/STOMP/GraphQL-WS frame mutation, and protocol latency injection |
+| | `protocol_inspect_replay` | Filter/grep decoded protocol frames by topic/event and inject live MQTT PUBLISH, TCP, UDP/CoAP, or DNS queries |
 
 ---
 

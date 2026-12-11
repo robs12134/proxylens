@@ -25,6 +25,15 @@ from .dict_converter import (
     run_transform_script,
 )
 from .mobile import MobileSetupManager
+from .protocols import (
+    build_coap_packet,
+    build_connect_packet,
+    build_disconnect_packet,
+    build_publish_packet,
+    decode_tcp_payload,
+    decode_udp_payload,
+    mqtt_topic_matches,
+)
 from .replay_har import (
     compose_or_repeat,
     export_code_snippet,
@@ -1247,3 +1256,322 @@ class CharlesController:
             self._sync_rules_to_daemon()
             return {"reset": True}
         raise ValueError(f"Unsupported import_export action: {action}")
+
+    # 30. protocol_listeners (MQTT/MQTTS, Redis, CoAP, Raw TCP/TLS/UDP, SOCKS5, DNS Proxy)
+    def protocol_listeners(
+        self,
+        *,
+        action: str = "status",
+        rule_id: str | None = None,
+        name: str | None = None,
+        protocol: str = "mqtt",
+        local_port: int | None = None,
+        target_host: str | None = None,
+        target_port: int | None = None,
+        tls: bool = False,
+        port: int | None = None,
+    ) -> dict[str, Any]:
+        self.rules.reload()
+        pl = self.rules.state.setdefault(
+            "protocol_listeners",
+            {"socks5": {"enabled": False, "port": 1080}, "dns": {"enabled": False, "port": 5353}, "services": []},
+        )
+        act = action.lower()
+        if act == "status":
+            return pl
+        if act == "enable_socks5":
+            pl["socks5"]["enabled"] = True
+            if port is not None or local_port is not None:
+                pl["socks5"]["port"] = int(port or local_port)
+            self._sync_rules_to_daemon()
+            return {"socks5": pl["socks5"], "protocol_listeners": pl}
+        if act == "disable_socks5":
+            pl["socks5"]["enabled"] = False
+            self._sync_rules_to_daemon()
+            return {"socks5": pl["socks5"]}
+        if act == "enable_dns":
+            pl["dns"]["enabled"] = True
+            if port is not None or local_port is not None:
+                pl["dns"]["port"] = int(port or local_port)
+            self._sync_rules_to_daemon()
+            return {"dns": pl["dns"], "protocol_listeners": pl}
+        if act == "disable_dns":
+            pl["dns"]["enabled"] = False
+            self._sync_rules_to_daemon()
+            return {"dns": pl["dns"]}
+        if act == "add":
+            if not (local_port and target_host and target_port):
+                raise ValueError("local_port, target_host, and target_port are required")
+            entry = {
+                "id": f"pl_{len(pl['services']) + 1}_{int(local_port)}",
+                "name": name or f"{protocol}_{local_port}",
+                "protocol": protocol.lower(),
+                "local_port": int(local_port),
+                "target_host": target_host,
+                "target_port": int(target_port),
+                "tls": bool(tls or protocol.lower() in ("tls", "mqtts")),
+                "enabled": True,
+            }
+            pl["services"].append(entry)
+            self._sync_rules_to_daemon()
+            return {"added": entry, "protocol_listeners": pl}
+        if act == "remove":
+            if not rule_id:
+                raise ValueError("rule_id is required")
+            before = len(pl["services"])
+            pl["services"] = [s for s in pl["services"] if s.get("id") != rule_id and s.get("name") != rule_id]
+            self._sync_rules_to_daemon()
+            return {"removed": before - len(pl["services"]), "protocol_listeners": pl}
+        raise ValueError(f"Unsupported protocol_listeners action: {action}")
+
+    # 31. protocol_rules (Live MQTT topic rewrite/drop, Socket.IO/WS/TCP/UDP mutate & delay)
+    def protocol_rules(
+        self,
+        *,
+        action: str = "list",
+        rule_id: str | None = None,
+        name: str | None = None,
+        protocol: str = "*",
+        direction: str = "both",
+        topic: str | None = None,
+        event: str | None = None,
+        match_text: str | None = None,
+        replace_text: str | None = None,
+        replace_payload: Any = None,
+        regex: bool = False,
+        rule_action: str = "rewrite",
+        delay_ms: int = 0,
+        enabled: bool | None = None,
+    ) -> dict[str, Any]:
+        self.rules.reload()
+        act = action.lower()
+        if act == "list":
+            return {"rules": self.rules.list_rules("protocol_rules")}
+        if act == "add":
+            entry = self.rules.add_rule(
+                "protocol_rules",
+                "pr",
+                {
+                    "name": name or f"{protocol}_{rule_action}",
+                    "protocol": protocol.lower(),
+                    "direction": direction.lower(),
+                    "topic": topic,
+                    "event": event,
+                    "match_text": match_text,
+                    "replace_text": replace_text,
+                    "replace_payload": replace_payload,
+                    "regex": bool(regex),
+                    "action": rule_action.lower(),
+                    "delay_ms": int(delay_ms),
+                    "enabled": True if enabled is None else bool(enabled),
+                },
+            )
+            self._sync_rules_to_daemon()
+            return entry
+        if act == "remove":
+            res = self.rules.remove_rule("protocol_rules", rule_id or "")
+            self._sync_rules_to_daemon()
+            return res
+        if act == "toggle":
+            res = self.rules.toggle_rule("protocol_rules", rule_id or "", enabled=enabled)
+            self._sync_rules_to_daemon()
+            return res
+        if act == "clear":
+            res = self.rules.clear_rules("protocol_rules")
+            self._sync_rules_to_daemon()
+            return res
+        raise ValueError(f"Unsupported protocol_rules action: {action}")
+
+    # 32. protocol_inspect_replay (Inspect/grep MQTT/WS/Socket.IO/Redis/CoAP/DNS frames + live MQTT/TCP/UDP/DNS replay)
+    def protocol_inspect_replay(
+        self,
+        *,
+        action: str = "list_frames",
+        flow_id: str | int | None = None,
+        protocol: str | None = None,
+        topic: str | None = None,
+        event: str | None = None,
+        direction: str | None = None,
+        pattern: str | None = None,
+        host: str = "127.0.0.1",
+        port: int | None = None,
+        payload: Any = None,
+        qos: int = 0,
+        retain: bool = False,
+        client_id: str = "proxylens-publisher",
+        qname: str | None = None,
+        qtype: str = "A",
+        coap_path: str | None = None,
+        timeout: float = 5.0,
+        limit: int = 50,
+    ) -> dict[str, Any]:
+        import re
+        import socket
+
+        act = action.lower()
+        if act in ("list_frames", "grep_frames"):
+            frames_out: list[dict[str, Any]] = []
+            pat_re = re.compile(pattern, re.IGNORECASE) if pattern else None
+            rows = self.store.load_index()
+            if flow_id is not None:
+                fdirs = [(str(flow_id), self.store.find_flow_dir(flow_id))]
+            else:
+                fdirs = [(r["flow_id"], Path(r["flow_dir"])) for r in reversed(rows)]
+
+            for fid, fdir in fdirs:
+                for fname in ("protocol_frames.jsonl", "websocket_frames.jsonl"):
+                    fp = fdir / fname
+                    if not fp.is_file():
+                        continue
+                    for line in fp.read_text(encoding="utf-8", errors="replace").splitlines():
+                        if not line.strip():
+                            continue
+                        try:
+                            fr = json.loads(line)
+                        except Exception:
+                            continue
+                        fr_proto = (fr.get("protocol") or fr.get("subprotocol") or "ws").lower()
+                        if protocol and protocol.lower() not in fr_proto:
+                            continue
+                        if direction and fr.get("direction") != direction:
+                            continue
+                        if topic:
+                            pkts = (fr.get("decoded") or {}).get("packets") or []
+                            if not any(mqtt_topic_matches(p.get("topic", ""), topic) for p in pkts if "topic" in p):
+                                continue
+                        if event:
+                            dec = fr.get("decoded") or {}
+                            ev_val = dec.get("event") or dec.get("message_type") or dec.get("command")
+                            if ev_val != event:
+                                continue
+                        if pat_re and not pat_re.search(line):
+                            continue
+                        frames_out.append({"flow_id": fid, "source": fname, **fr})
+                        if len(frames_out) >= limit:
+                            return {"count": len(frames_out), "truncated": True, "frames": frames_out}
+            return {"count": len(frames_out), "truncated": False, "frames": frames_out}
+
+        if act == "mqtt_publish":
+            if not topic:
+                raise ValueError("topic is required for action='mqtt_publish'")
+            eff_port = port
+            if eff_port is None:
+                for svc in self.rules.reload().get("protocol_listeners", {}).get("services", []):
+                    if svc.get("enabled", True) and svc.get("protocol") in ("mqtt", "mqtts"):
+                        eff_port = int(svc["local_port"])
+                        break
+            eff_port = int(eff_port or 1883)
+            conn_pkt = build_connect_packet(client_id=client_id)
+            pub_pkt = build_publish_packet(topic, payload if payload is not None else "", qos=qos, retain=retain)
+            disc_pkt = build_disconnect_packet()
+            with socket.create_connection((host, eff_port), timeout=timeout) as sock:
+                sock.settimeout(timeout)
+                sock.sendall(conn_pkt)
+                connack = sock.recv(256)
+                sock.sendall(pub_pkt)
+                ack = b""
+                if qos > 0:
+                    try:
+                        ack = sock.recv(256)
+                    except socket.timeout:
+                        pass
+                sock.sendall(disc_pkt)
+            return {
+                "published": True,
+                "target": f"{host}:{eff_port}",
+                "topic": topic,
+                "qos": qos,
+                "connack": decode_tcp_payload(connack, "mqtt") if connack else None,
+                "puback": decode_tcp_payload(ack, "mqtt") if ack else None,
+            }
+
+        if act == "tcp_send":
+            if not port:
+                raise ValueError("port is required for action='tcp_send'")
+            raw = (
+                json.dumps(payload).encode("utf-8")
+                if isinstance(payload, (dict, list))
+                else str(payload or "").encode("utf-8")
+            )
+            with socket.create_connection((host, int(port)), timeout=timeout) as sock:
+                sock.settimeout(timeout)
+                sock.sendall(raw)
+                resp = b""
+                try:
+                    resp = sock.recv(8192)
+                except socket.timeout:
+                    pass
+            return {
+                "target": f"{host}:{port}",
+                "sent_bytes": len(raw),
+                "received_bytes": len(resp),
+                "decoded_response": decode_tcp_payload(resp, protocol or "auto") if resp else None,
+            }
+
+        if act == "udp_send":
+            if not port:
+                raise ValueError("port is required for action='udp_send'")
+            if coap_path is not None or (protocol and protocol.lower() == "coap"):
+                raw = build_coap_packet(uri_path=coap_path or "/", payload=payload)
+            elif isinstance(payload, (dict, list)):
+                raw = json.dumps(payload).encode("utf-8")
+            else:
+                raw = str(payload or "").encode("utf-8")
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+                sock.settimeout(timeout)
+                sock.sendto(raw, (host, int(port)))
+                resp = b""
+                try:
+                    resp, _ = sock.recvfrom(8192)
+                except socket.timeout:
+                    pass
+            return {
+                "target": f"{host}:{port}",
+                "sent_bytes": len(raw),
+                "received_bytes": len(resp),
+                "decoded_response": decode_udp_payload(resp, protocol or "auto") if resp else None,
+            }
+
+        if act == "dns_query":
+            from mitmproxy import dns as mitm_dns
+
+            if not qname:
+                raise ValueError("qname is required for action='dns_query' (e.g. 'api.example.com')")
+            eff_port = int(port or self.rules.reload().get("protocol_listeners", {}).get("dns", {}).get("port", 5353))
+            qtype_code = getattr(mitm_dns.types, qtype.upper(), mitm_dns.types.A)
+            query_msg = mitm_dns.DNSMessage(
+                timestamp=0,
+                id=0x1234,
+                query=True,
+                op_code=0,
+                authoritative_answer=False,
+                truncation=False,
+                recursion_desired=True,
+                recursion_available=False,
+                reserved=0,
+                response_code=0,
+                questions=[mitm_dns.Question(name=qname, type=qtype_code, class_=mitm_dns.classes.IN)],
+                answers=[],
+                authorities=[],
+                additionals=[],
+            )
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+                sock.settimeout(timeout)
+                sock.sendto(query_msg.packed, (host, eff_port))
+                raw_resp, _ = sock.recvfrom(4096)
+            resp_msg = mitm_dns.DNSMessage.unpack(raw_resp)
+            answers = []
+            for a in resp_msg.answers:
+                val = str(a.ipv4_address) if a.type == mitm_dns.types.A else (
+                    str(a.ipv6_address) if a.type == mitm_dns.types.AAAA else a.data.hex()
+                )
+                answers.append({"name": a.name, "type": mitm_dns.types.to_str(a.type), "ttl": a.ttl, "data": val})
+            return {
+                "dns_server": f"{host}:{eff_port}",
+                "qname": qname,
+                "qtype": qtype.upper(),
+                "response_code": mitm_dns.response_codes.to_str(resp_msg.response_code),
+                "answers": answers,
+            }
+
+        raise ValueError(f"Unsupported protocol_inspect_replay action: {action}")

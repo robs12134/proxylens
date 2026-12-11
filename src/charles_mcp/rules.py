@@ -91,6 +91,12 @@ def default_rules_state() -> dict[str, Any]:
             "url": None,
             "auth": None,
         },
+        "protocol_listeners": {
+            "socks5": {"enabled": False, "port": 1080},
+            "dns": {"enabled": False, "port": 5353},
+            "services": [],  # {"id", "name", "protocol", "local_port", "target_host", "target_port", "tls", "enabled"}
+        },
+        "protocol_rules": [],  # {"id", "name", "protocol", "direction", "topic", "event", "match_text", "replace_text", "replace_payload", "regex", "action", "delay_ms", "enabled"}
     }
 
 
@@ -509,3 +515,33 @@ class RuleManager:
             if hosts and not any(match_host_port(host, port, *normalize_host_pattern(h)) for h in hosts):
                 return None
             return copy.deepcopy(m)
+
+    # ---------- Multi-Protocol Listener & Rule Helpers ----------
+    def get_protocol_hint_for_port(self, target_host: str, target_port: int, local_port: int | None = None) -> str | None:
+        with self._lock:
+            for svc in self.state.get("protocol_listeners", {}).get("services", []):
+                if not svc.get("enabled", True):
+                    continue
+                if local_port and int(svc.get("local_port", 0)) == int(local_port):
+                    return str(svc.get("protocol", "auto")).lower()
+                if svc.get("target_host") == target_host and int(svc.get("target_port", 0)) == int(target_port):
+                    return str(svc.get("protocol", "auto")).lower()
+            # Well-known port hints
+            port_map = {1883: "mqtt", 8883: "mqtt", 6379: "redis", 5683: "coap", 5684: "coap", 61613: "stomp"}
+            return port_map.get(int(target_port))
+
+    def get_matching_protocol_rules(self, protocol: str, direction: str) -> list[dict[str, Any]]:
+        with self._lock:
+            out: list[dict[str, Any]] = []
+            proto_l = (protocol or "").lower()
+            for r in self.state.get("protocol_rules", []):
+                if not r.get("enabled", True):
+                    continue
+                rp = (r.get("protocol") or "*").lower()
+                if rp != "*" and rp != proto_l and not (rp == "mqtt" and proto_l in ("mqtt", "mqtts", "mqtt-ws")):
+                    continue
+                rd = (r.get("direction") or "both").lower()
+                if rd != "both" and rd != direction.lower():
+                    continue
+                out.append(copy.deepcopy(r))
+            return out

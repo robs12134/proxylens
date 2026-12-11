@@ -53,6 +53,15 @@ def main() -> None:
     p_mob.add_argument("action", choices=["detect", "android_setup", "android_reset", "ios_simulator_setup", "ios_device_setup", "cli_snippets"])
     p_mob.add_argument("--mode", default="adb_reverse")
 
+    p_proto = sub.add_parser("protocols", help="Manage multi-protocol listeners (MQTT, Redis, CoAP, DNS, SOCKS5, TCP/UDP)")
+    p_proto.add_argument("action", choices=["status", "add", "remove", "enable_socks5", "disable_socks5", "enable_dns", "disable_dns"])
+    p_proto.add_argument("--protocol", default="mqtt")
+    p_proto.add_argument("--local-port", type=int, default=None)
+    p_proto.add_argument("--target-host", default=None)
+    p_proto.add_argument("--target-port", type=int, default=None)
+    p_proto.add_argument("--port", type=int, default=None)
+    p_proto.add_argument("--id", dest="rule_id", default=None)
+
     args = parser.parse_args()
     paths = AppPaths(data_dir=Path(args.data_dir).expanduser()) if args.data_dir else AppPaths()
     ctrl = CharlesController(paths)
@@ -83,6 +92,18 @@ def main() -> None:
         _print(ctrl.import_export(action="import_har", path=args.har_path, create_new_session=args.new_session))
     elif args.cmd == "mobile":
         _print(ctrl.mobile_setup(action=args.action, android_mode=args.mode))
+    elif args.cmd == "protocols":
+        _print(
+            ctrl.protocol_listeners(
+                action=args.action,
+                protocol=args.protocol,
+                local_port=args.local_port,
+                target_host=args.target_host,
+                target_port=args.target_port,
+                port=args.port,
+                rule_id=args.rule_id,
+            )
+        )
 
 
 if __name__ == "__main__":

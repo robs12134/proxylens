@@ -2,6 +2,20 @@
 
 All notable changes to **ProxyLens** are documented in this file.
 
+## [1.1.0] - 2026-12-11
+
+### Added
+- **Multi-Protocol Interception & Native Wire Decoders (32 MCP Tools Total):**
+  - **MQTT 3.1.1 & 5.0** (TCP, MQTTS/TLS, and MQTT-over-WebSocket): Full 15-packet decoder, topic wildcard matcher (`+`/`#`), live `PUBLISH` payload rewrite/drop with automatic Remaining Length recalculation, and direct `mqtt_publish` injector.
+  - **gRPC & gRPC-Web / Protobuf Wire Decoder:** Automatic 5-byte frame unpacking, gzip decompression, and schemaless recursive Protobuf wire decoding into `response_dict.json` & `response_schema.json` (no `.proto` required).
+  - **WebSocket Subprotocol Decoders:** Auto-decoding & live frame mutation for **Socket.IO / Engine.IO**, **SignalR**, **GraphQL-WS**, **STOMP**, and **MQTT-over-WS**.
+  - **JSON-RPC 2.0 & MCP** request/response auto-detection.
+  - **DNS Proxy (`dns@<port>`)** with live RFC-compliant `dns_spoof` (`A`/`AAAA`) answers and `dns_query` tool.
+  - **Redis (RESP2/RESP3)** command & reply wire decoder over TCP.
+  - **CoAP (RFC 7252) & Raw UDP** packet decoder/builder (`reverse:udp`).
+  - **SOCKS5 Proxy (`socks5@<port>`)** & Raw TCP/TLS stream capture (`protocol_frames.jsonl`).
+- **3 New MCP Tools:** `protocol_listeners`, `protocol_rules`, and `protocol_inspect_replay` (plus `proxylens protocols` CLI and Live Web Inspector protocol badges).
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

@@ -59,3 +59,18 @@ All rules update live with zero proxy restarts:
 - **iOS Simulator (macOS):** `mobile_setup(action="ios_simulator_setup")` (`xcrun simctl keychain booted add-root-cert`).
 - **iOS Physical Device:** `mobile_setup(action="ios_device_setup")` (serves `.mobileconfig` at `http://proxylens.local/ssl/ios.mobileconfig` / `http://chls.pro/ssl/ios.mobileconfig`).
 - **CLI / SDK Env Snippets:** `mobile_setup(action="cli_snippets")`.
+
+---
+
+## 5. Multi-Protocol Debugging (MQTT, gRPC, Socket.IO, DNS, CoAP, Redis, SOCKS5)
+
+- **Listeners (`protocol_listeners`):**
+  - MQTT / MQTTS: `protocol_listeners(action="add", protocol="mqtt", local_port=18830, target_host="127.0.0.1", target_port=1883)` (or `protocol="mqtts"` for TLS)
+  - Redis / CoAP / Custom TCP/UDP: `protocol="redis" | "coap" | "stomp" | "tcp" | "tls" | "udp"`
+  - DNS Proxy (honors live `dns_spoof`): `protocol_listeners(action="enable_dns", port=5353)`
+  - SOCKS5 Proxy: `protocol_listeners(action="enable_socks5", port=1080)`
+- **Live Protocol Rules (`protocol_rules`):**
+  - Rewrite or drop MQTT `PUBLISH` by topic wildcard (`sensors/+/temp`, `chat/#`), or mutate/drop Socket.IO/WS/STOMP/GraphQL-WS/TCP/UDP frames in-flight.
+- **Inspect & Replay (`protocol_inspect_replay`):**
+  - Query decoded frames (`list_frames`, `grep_frames` with `protocol`, `topic`, `event`) or inject live `mqtt_publish`, `tcp_send`, `udp_send` (CoAP), or `dns_query`.
+- **Automatic Decoders (Zero Config):** gRPC / gRPC-Web Protobuf wire decoding, Socket.IO, SignalR, GraphQL-WS, STOMP, MQTT-over-WS, and JSON-RPC 2.0 / MCP are decoded automatically on captured HTTP/WS flows.
