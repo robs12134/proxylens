@@ -285,3 +285,10 @@ uv run python tests/verify_chrome_live.py
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 Released under the [MIT License](LICENSE).
+
+---
+
+## Glama MCP Directory
+
+ProxyLens is submitted to the [Glama MCP Server Directory](https://glama.ai/mcp/servers) (`robs12134/proxylens`), where users can browse the server's 32 tools, review quality and safety checks, and inspect MCP tool schemas online using [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+
