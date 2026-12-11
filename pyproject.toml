@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "charles-proxy-mcp"
+version = "1.0.0"
+description = "AI-native HTTP/HTTPS/HTTP2/WebSocket debugging proxy MCP server with full Charles Proxy & Proxyman parity, filesystem-first grep/dict capture, Chrome & mobile simulator setup."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12,<3.14"
+authors = [
+    { name = "robs12134" }
+]
+keywords = ["mcp", "proxy", "charles", "proxyman", "mitmproxy", "debugging", "http", "https", "mocking"]
+dependencies = [
+    "mitmproxy>=11.0.0",
+    "httpx>=0.27.0",
+    "aiohttp>=3.10.0",
+    "beautifulsoup4>=4.12.0",
+    "cryptography>=42.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+charles-proxy-mcp = "charles_mcp.server:main"
+charles-mcp = "charles_mcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/charles_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

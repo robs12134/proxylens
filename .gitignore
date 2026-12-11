@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+.pytest_cache/
+
+# Local captures, CA private keys & runtime state
+.charles-mcp/
+sessions/
+ca/
+*.pem
+*.key
+*.p12
+*.crt
+*.cer
+*.har
+chrome-profile/
+.DS_Store
