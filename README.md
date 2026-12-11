@@ -290,5 +290,9 @@ Released under the [MIT License](LICENSE).
 
 ## Glama MCP Directory
 
-ProxyLens is submitted to the [Glama MCP Server Directory](https://glama.ai/mcp/servers) (`robs12134/proxylens`), where users can browse the server's 32 tools, review quality and safety checks, and inspect MCP tool schemas online using [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+<a href="https://glama.ai/mcp/servers/robs12134/proxylens">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/robs12134/proxylens/badge" alt="ProxyLens MCP server on Glama" />
+</a>
+
+ProxyLens is listed on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/robs12134/proxylens), where you can browse all 32 tools, review automated quality/security checks, and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector).
 
