@@ -21,11 +21,11 @@
 
 Modern engineering teams and AI coding agents need to inspect encrypted APIs, mock production endpoints, inject headers, simulate poor mobile networks, and query multi-megabyte payloads without clicking through desktop GUIs or overflowing LLM context windows.
 
-**ProxyLens** bridges that gap by combining a production-grade `mitmproxy` HTTP/2 + TLS 1.3 engine, a **29-tool MCP control plane**, a **live dark-mode Web Inspector**, and a **grep- & dictionary-ready filesystem capture store**:
+**ProxyLens** bridges that gap by combining a production-grade `mitmproxy` HTTP/2 + TLS 1.3 engine, a **32-tool MCP control plane**, a **live dark-mode Web Inspector**, and a **grep- & dictionary-ready filesystem capture store**:
 
 | Capability | Browser DevTools | Charles / Proxyman GUI | Raw `mitmproxy` | **ProxyLens** |
 | :--- | :---: | :---: | :---: | :---: |
-| Native MCP tools for AI agents (29 tools) | — | — | — | **Built-in** |
+| Native MCP tools for AI agents (32 tools) | — | — | — | **Built-in** |
 | Selective SSL Proxying + auto-flush stale sockets | — | Manual flush | Scripted | **Live (Zero Restart)** |
 | Map Local / Map Remote / Rewrite / Breakpoints | Limited | GUI only | Custom scripts | **Live Hot-Reload** |
 | Filesystem capture (`flows/`, `by_host/`, pretty `grep`) | — | Binary `.chls` | Binary dump | **Grep & `jq` Native** |
