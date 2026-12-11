@@ -33,6 +33,7 @@ class CharlesAddon:
         breakpoints: BreakpointCoordinator,
         proxy_host: str = "127.0.0.1",
         proxy_port: int = 8888,
+        control_port: int = 8889,
     ) -> None:
         self.rules = rules
         self.store = store
@@ -40,8 +41,12 @@ class CharlesAddon:
         self.breakpoints = breakpoints
         self.proxy_host = proxy_host
         self.proxy_port = proxy_port
+        self.control_port = control_port
         # Track active SSL-passthrough client connections: client_id -> (host, port)
         self.passthrough_clients: dict[str, tuple[str, int]] = {}
+
+    def _is_control_plane(self, host: str, port: int) -> bool:
+        return host.lower() in ("127.0.0.1", "localhost", "::1") and int(port) == int(self.control_port)
 
     # ---------- ACL ----------
     def client_connected(self, client: connection.Client) -> None:
@@ -584,7 +589,7 @@ class CharlesAddon:
             await self._apply_throttle(throttle, len(resp_decoded), "download")
 
         # 7. Persist to Filesystem Session Directory
-        if host.lower() in MAGIC_HOSTS or not self.rules.should_record(host, port):
+        if host.lower() in MAGIC_HOSTS or self._is_control_plane(host, port) or not self.rules.should_record(host, port):
             return
 
         start_ts = flow.metadata.get("charles_start_ts")

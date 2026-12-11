@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Configurable installer for the charles-proxy-mcp MCP server and agent skill.
+Configurable installer for the ProxyLens MCP server and agent skill.
 
 Examples:
   python3 install.py
-  python3 install.py --data-dir ~/.local/share/charles-proxy-mcp --port 8888
+  python3 install.py --data-dir ~/.local/share/proxylens --port 8888
   python3 install.py --skip-skill
 """
 
@@ -18,11 +18,11 @@ from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent
 VENV_PYTHON = REPO_DIR / ".venv" / "bin" / "python"
-SKILL_SOURCE = REPO_DIR / "skills" / "charles-proxy" / "SKILL.md"
+SKILL_SOURCE = REPO_DIR / "skills" / "proxylens" / "SKILL.md"
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Install charles-proxy-mcp MCP server and agent skill")
+    parser = argparse.ArgumentParser(description="Install ProxyLens MCP server and agent skill")
     parser.add_argument(
         "--mcp-config",
         default="~/.gemini/config/mcp_config.json",
@@ -31,12 +31,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--skills-dir",
         default="~/.gemini/config/skills",
-        help="Directory to install the charles-proxy skill (default: ~/.gemini/config/skills)",
+        help="Directory to install the proxylens skill (default: ~/.gemini/config/skills)",
     )
     parser.add_argument(
         "--data-dir",
-        default="~/.local/share/charles-proxy-mcp",
-        help="Directory for sessions, CA certificates, and rules (default: ~/.local/share/charles-proxy-mcp)",
+        default="~/.local/share/proxylens",
+        help="Directory for sessions, CA certificates, and rules (default: ~/.local/share/proxylens)",
     )
     parser.add_argument(
         "--port",
@@ -48,7 +48,7 @@ def parse_args() -> argparse.Namespace:
         "--control-port",
         type=int,
         default=8889,
-        help="Default localhost control API port (default: 8889)",
+        help="Default localhost control API & Live Web Inspector port (default: 8889)",
     )
     parser.add_argument(
         "--skip-skill",
@@ -71,7 +71,8 @@ def main() -> None:
         cfg = {}
 
     cfg.setdefault("mcpServers", {})
-    cfg["mcpServers"]["charles-proxy"] = {
+    cfg["mcpServers"].pop("charles-proxy", None)
+    cfg["mcpServers"]["proxylens"] = {
         "command": python_bin,
         "args": ["-m", "charles_mcp.server"],
         "env": {
@@ -82,15 +83,15 @@ def main() -> None:
     }
 
     mcp_config_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
-    print(f"Registered 'charles-proxy' MCP server in {mcp_config_path} (python={python_bin})")
+    print(f"Registered 'proxylens' MCP server in {mcp_config_path} (python={python_bin})")
 
     if not args.skip_skill and SKILL_SOURCE.is_file():
-        skill_dest = Path(args.skills_dir).expanduser() / "charles-proxy" / "SKILL.md"
+        skill_dest = Path(args.skills_dir).expanduser() / "proxylens" / "SKILL.md"
         skill_dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SKILL_SOURCE, skill_dest)
-        print(f"Installed 'charles-proxy' skill to {skill_dest}")
+        print(f"Installed 'proxylens' skill to {skill_dest}")
 
-    print("\nDone! Restart your agent session to pick up the charles-proxy MCP server and skill.")
+    print("\nDone! Restart your agent session to pick up ProxyLens (Web Inspector: http://127.0.0.1:" + str(args.control_port) + "/).")
 
 
 if __name__ == "__main__":

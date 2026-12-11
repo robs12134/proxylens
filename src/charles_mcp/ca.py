@@ -19,7 +19,7 @@ from .config import AppPaths, detect_lan_ip
 
 
 CA_BASENAME = "mitmproxy"
-MAGIC_HOSTS = {"chls.pro", "proxy.man", "charles.mcp", "mitm.it"}
+MAGIC_HOSTS = {"proxylens.local", "proxylens.ssl", "chls.pro", "proxy.man", "charles.mcp", "mitm.it"}
 
 
 class CAManager:
@@ -228,47 +228,128 @@ class CAManager:
         }
 
     def render_portal_html(self, proxy_host: str, proxy_port: int) -> str:
-        """Render the chls.pro/ssl & proxy.man/ssl onboarding portal page."""
+        """Render the ProxyLens SSL certificate & multi-platform onboarding portal."""
         info = self.status()
         lan_ip = detect_lan_ip()
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Charles Proxy MCP — SSL Certificate & Device Setup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProxyLens — SSL Certificate &amp; Device Setup</title>
   <style>
-    body {{ font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }}
-    .card {{ border: 1px solid #d9dee3; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; background: #fafbfc; }}
-    .btn {{ display: inline-block; padding: 0.6rem 1rem; border-radius: 8px; background: #1d4ed8; color: #fff; text-decoration: none; margin-right: 0.5rem; margin-top: 0.4rem; }}
-    code {{ background: #eef2f6; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.9em; }}
+    :root {{
+      --bg: #090d16; --surface: #111827; --surface-2: #161f32; --border: #1f2b42;
+      --text: #e5ecf6; --muted: #8b9bb4; --accent: #6366f1; --cyan: #22d3ee; --green: #10b981;
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.14), transparent 45%), var(--bg);
+      color: var(--text); min-height: 100vh; padding: 2.25rem 1.5rem;
+    }}
+    .wrap {{ max-width: 920px; margin: 0 auto; }}
+    .topbar {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }}
+    .brand {{ display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }}
+    .logo {{
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 22px rgba(99, 102, 241, 0.45); color: #fff; font-size: 18px;
+    }}
+    .brand span {{ color: var(--cyan); }}
+    .pill {{
+      font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.32);
+    }}
+    .hero {{
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.5rem; margin-bottom: 1.25rem;
+    }}
+    h2 {{ font-size: 16px; margin-bottom: 0.75rem; color: #fff; }}
+    p.sub {{ color: var(--muted); font-size: 13.5px; margin-bottom: 1rem; }}
+    .meta-grid {{
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.15rem;
+    }}
+    .meta-box {{
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+    }}
+    .meta-lbl {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }}
+    code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--cyan); word-break: break-all; }}
+    .actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+    .btn {{
+      display: inline-flex; align-items: center; gap: 8px; padding: 0.65rem 1.05rem; border-radius: 9px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; text-decoration: none;
+      font-weight: 600; font-size: 13px; border: 1px solid rgba(255,255,255,0.12);
+    }}
+    .btn.secondary {{ background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }}
+    .cards {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }}
+    .card {{
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem;
+    }}
+    .card h3 {{ font-size: 14px; margin-bottom: 0.6rem; color: #fff; }}
+    .card ol {{ padding-left: 1.15rem; color: var(--muted); font-size: 12.5px; line-height: 1.65; }}
+    .card li {{ margin-bottom: 4px; }}
   </style>
 </head>
 <body>
-  <h1>Charles Proxy MCP — Active</h1>
-  <div class="card">
-    <h2>Download Root CA Certificate</h2>
-    <p><strong>Proxy:</strong> <code>{proxy_host}:{proxy_port}</code> (LAN: <code>{lan_ip}:{proxy_port}</code>)</p>
-    <p><strong>SHA-256:</strong> <code>{info.get("sha256_fingerprint", "")}</code></p>
-    <p><strong>Chrome SPKI SHA-256:</strong> <code>{info.get("spki_sha256_b64", "")}</code></p>
-    <a class="btn" href="/ssl/charles-proxy-mcp-ca.pem">Download PEM (.pem)</a>
-    <a class="btn" href="/ssl/charles-proxy-mcp-ca.crt">Download Android/Linux (.crt)</a>
-    <a class="btn" href="/ssl/charles-proxy-mcp-ca.cer">Download DER (.cer)</a>
-    <a class="btn" href="/ssl/ios.mobileconfig">Download iOS Profile (.mobileconfig)</a>
-  </div>
-  <div class="card">
-    <h3>iOS Physical Device Trust Steps</h3>
-    <ol>
-      <li>Download the <strong>iOS Profile (.mobileconfig)</strong> above in Safari.</li>
-      <li>Open <em>Settings &gt; Profile Downloaded &gt; Install</em>.</li>
-      <li>Open <em>Settings &gt; General &gt; About &gt; Certificate Trust Settings</em> and enable Full Trust for the Root CA.</li>
-    </ol>
-  </div>
-  <div class="card">
-    <h3>Android Device / Emulator Steps</h3>
-    <ol>
-      <li>Download <strong>Android (.crt)</strong> above, then install under <em>Settings &gt; Security &gt; Encryption &amp; credentials &gt; Install a certificate &gt; CA certificate</em>.</li>
-      <li>For debug apps targeting Android 7+, include <code>&lt;certificates src="user" /&gt;</code> in <code>res/xml/network_security_config.xml</code>.</li>
-    </ol>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><div class="logo">◈</div><div>Proxy<span>Lens</span></div></div>
+      <span class="pill">● Proxy Active · TLS 1.3 &amp; HTTP/2 Ready</span>
+    </div>
+
+    <div class="hero">
+      <h2>Root CA Certificate &amp; Endpoint Trust</h2>
+      <p class="sub">Install the local ProxyLens Root CA on browsers, mobile simulators, or physical devices to inspect HTTPS endpoints selectively.</p>
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-lbl">Proxy Listener (Local / LAN)</div>
+          <code>{proxy_host}:{proxy_port} &nbsp;·&nbsp; {lan_ip}:{proxy_port}</code>
+        </div>
+        <div class="meta-box">
+          <div class="meta-lbl">Chrome SPKI SHA-256 Pin</div>
+          <code>{info.get("spki_sha256_b64", "")}</code>
+        </div>
+        <div class="meta-box" style="grid-column: span 2;">
+          <div class="meta-lbl">Root CA SHA-256 Fingerprint</div>
+          <code>{info.get("sha256_fingerprint", "")}</code>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/ssl/ios.mobileconfig">Download iOS Profile (.mobileconfig)</a>
+        <a class="btn secondary" href="/ssl/charles-proxy-mcp-ca.crt">Android / Linux (.crt)</a>
+        <a class="btn secondary" href="/ssl/charles-proxy-mcp-ca.pem">PEM Bundle (.pem)</a>
+        <a class="btn secondary" href="/ssl/charles-proxy-mcp-ca.cer">DER Format (.cer)</a>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Google Chrome (Zero-Install)</h3>
+        <ol>
+          <li>Launch via <code>browser_chrome(action="launch")</code>.</li>
+          <li>Uses isolated profile + SPKI hash trust (no OS cert store edits).</li>
+          <li>Add endpoints live via <code>ssl_proxying(action="add")</code>.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Android Emulator &amp; ADB</h3>
+        <ol>
+          <li>Run <code>mobile_setup(action="android_setup")</code>.</li>
+          <li>Sets <code>adb reverse</code> + global <code>http_proxy</code> and pushes <code>.crt</code>.</li>
+          <li>Add <code>network_security_config.xml</code> for debug builds.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>iOS Simulator &amp; Device</h3>
+        <ol>
+          <li>Simulator: <code>xcrun simctl keychain booted add-root-cert</code>.</li>
+          <li>Device: Set Wi-Fi Proxy to <code>{lan_ip}:{proxy_port}</code> &amp; install <code>.mobileconfig</code>.</li>
+          <li>Enable Full Trust in <em>Certificate Trust Settings</em>.</li>
+        </ol>
+      </div>
+    </div>
   </div>
 </body>
 </html>

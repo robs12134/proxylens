@@ -228,7 +228,7 @@ def test_mcp_stdio_server_handshake_and_tools_list(tmp_path: Path) -> None:
         r2 = json.loads(proc.stdout.readline())
         r3 = json.loads(proc.stdout.readline())
 
-        assert r1["result"]["serverInfo"]["name"] == "charles-proxy-mcp"
+        assert r1["result"]["serverInfo"]["name"] == "proxylens"
         tool_names = [t["name"] for t in r2["result"]["tools"]]
         assert len(tool_names) == 29
         for expected in ("proxy_control", "ssl_proxying", "map_local", "map_remote", "rewrite_rules", "breakpoints", "network_throttle", "traffic_grep", "traffic_to_dict", "traffic_transform_script", "browser_chrome", "mobile_setup"):

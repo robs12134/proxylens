@@ -20,7 +20,7 @@ from .controller import CharlesController
 
 
 SERVER_INFO = {
-    "name": "charles-proxy-mcp",
+    "name": "proxylens",
     "version": __version__,
 }
 

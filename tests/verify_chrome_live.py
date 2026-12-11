@@ -50,7 +50,7 @@ def main() -> None:
 
         print("3. Verifying http://chls.pro/ssl onboarding portal in Chrome...")
         portal_res = ctrl.browser_chrome(action="navigate", url="http://chls.pro/ssl", wait_seconds=1.2)
-        assert "Charles Proxy MCP" in (portal_res["page"].get("title") or "")
+        assert "ProxyLens" in (portal_res["page"].get("title") or "")
         print(f"   Portal title: {portal_res['page'].get('title')!r}")
 
         print("4. Opening https://example.com BEFORE enabling SSL proxying (expecting CONNECT passthrough)...")

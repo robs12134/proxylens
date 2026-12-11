@@ -27,6 +27,7 @@ from .config import (
     DEFAULT_PROXY_HOST,
     DEFAULT_PROXY_PORT,
 )
+from .dashboard import DASHBOARD_HTML
 from .rules import BreakpointCoordinator, RuleManager
 from .storage import SessionStore
 
@@ -75,6 +76,12 @@ class ProxyDaemonApp:
 
     def _build_control_app(self) -> web.Application:
         app = web.Application()
+        app.router.add_get("/", self._handle_dashboard)
+        app.router.add_get("/ui", self._handle_dashboard)
+        app.router.add_get("/api/flows", self._handle_api_flows)
+        app.router.add_get("/api/flows/{flow_id}", self._handle_api_flow_detail)
+        app.router.add_get("/api/structure", self._handle_api_structure)
+        app.router.add_get("/api/summary", self._handle_api_summary)
         app.router.add_get("/health", self._handle_health)
         app.router.add_get("/rules", self._handle_get_rules)
         app.router.add_post("/rules/reload", self._handle_reload_rules)
@@ -84,6 +91,32 @@ class ProxyDaemonApp:
         app.router.add_post("/session/switch", self._handle_session_switch)
         app.router.add_post("/shutdown", self._handle_shutdown)
         return app
+
+    async def _handle_dashboard(self, _req: web.Request) -> web.Response:
+        return web.Response(text=DASHBOARD_HTML, content_type="text/html")
+
+    async def _handle_api_flows(self, req: web.Request) -> web.Response:
+        limit = int(req.query.get("limit", "100"))
+        host = req.query.get("host") or None
+        return web.json_response(self.store.list_sequence(host=host, limit=limit, reverse=True))
+
+    async def _handle_api_flow_detail(self, req: web.Request) -> web.Response:
+        flow_id = req.match_info["flow_id"]
+        try:
+            detail = self.store.get_flow(flow_id, body_max_lines=160)
+            fdir = Path(detail["meta"]["flow_dir"])
+            dict_p = fdir / "response_dict.json"
+            if dict_p.is_file():
+                detail["response_dict"] = json.loads(dict_p.read_text(encoding="utf-8"))
+            return web.json_response(detail)
+        except FileNotFoundError as exc:
+            return web.json_response({"error": str(exc)}, status=404)
+
+    async def _handle_api_structure(self, _req: web.Request) -> web.Response:
+        return web.json_response(self.store.get_structure())
+
+    async def _handle_api_summary(self, _req: web.Request) -> web.Response:
+        return web.json_response(self.store.summary_stats())
 
     async def _handle_health(self, _req: web.Request) -> web.Response:
         return web.json_response(
@@ -211,6 +244,7 @@ class ProxyDaemonApp:
             breakpoints=self.breakpoints,
             proxy_host=self.proxy_host,
             proxy_port=self.proxy_port,
+            control_port=self.control_port,
         )
         self.master.addons.add(self.addon)
 

@@ -3,16 +3,16 @@ requires = ["hatchling>=1.24.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "charles-proxy-mcp"
+name = "proxylens"
 version = "1.0.0"
-description = "AI-native HTTP/HTTPS/HTTP2/WebSocket debugging proxy MCP server with full Charles Proxy & Proxyman parity, filesystem-first grep/dict capture, Chrome & mobile simulator setup."
+description = "ProxyLens — Enterprise AI-native HTTP/HTTPS/HTTP2/WebSocket debugging proxy MCP server with selective SSL, Map Local/Remote, Rewrites, Breakpoints, Throttling, Live Web Inspector, Chrome & Android/iOS setup."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12,<3.14"
 authors = [
     { name = "robs12134" }
 ]
-keywords = ["mcp", "proxy", "charles", "proxyman", "mitmproxy", "debugging", "http", "https", "mocking"]
+keywords = ["proxylens", "mcp", "proxy", "charles", "proxyman", "mitmproxy", "debugging", "http", "https", "mocking"]
 dependencies = [
     "mitmproxy>=11.0.0",
     "httpx>=0.27.0",
@@ -28,6 +28,8 @@ dev = [
 ]
 
 [project.scripts]
+proxylens-mcp = "charles_mcp.server:main"
+proxylens = "charles_mcp.cli:main"
 charles-proxy-mcp = "charles_mcp.server:main"
 charles-mcp = "charles_mcp.cli:main"
 

@@ -134,7 +134,7 @@ async def test_full_charles_proxy_pipeline_end_to_end(tmp_path: Path) -> None:
             # 1. Magic onboarding portal http://chls.pro/ssl
             portal = await client.get("http://chls.pro/ssl")
             assert portal.status_code == 200
-            assert "Charles Proxy MCP" in portal.text
+            assert "ProxyLens" in portal.text
             pem_dl = await client.get("http://chls.pro/ssl/charles-proxy-mcp-ca.pem")
             assert b"BEGIN CERTIFICATE" in pem_dl.content
 
