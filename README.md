@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/Protocols-HTTP%2F2%20%7C%20MQTT%20%7C%20gRPC%20%7C%20WS%20%7C%20DNS%20%7C%20SOCKS5%20%7C%20CoAP-0891b2?style=flat-square" alt="Multi-Protocol" />
   <img src="https://img.shields.io/badge/Clients-Chrome%20%7C%20Android%20%7C%20iOS%20%7C%20IoT-10b981?style=flat-square" alt="Chrome Android iOS IoT" />
   <img src="https://img.shields.io/badge/UI-Live%20Web%20Inspector-a855f7?style=flat-square" alt="Live Web Inspector" />
+  <a href="https://mcpservers.org/servers/robs12134/proxylens"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
 </p>
 
