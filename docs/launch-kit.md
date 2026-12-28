@@ -1,7 +1,38 @@
 # ProxyLens Launch & Distribution Kit
 
 Repository: https://github.com/robs12134/proxylens
-Release: https://github.com/robs12134/proxylens/releases/tag/v1.1.0
+Release: https://github.com/robs12134/proxylens/releases/tag/v1.2.0
+
+---
+
+## 0. Directory Listing & 1,000+ Star Roadmap
+
+### Live & Submitted Awesome Lists / Directories
+- **Glama MCP Directory:** Live — https://glama.ai/mcp/servers/robs12134/proxylens
+- **mcpservers.org** (feeds `wong2/awesome-mcp-servers`): Live — https://mcpservers.org/servers/robs12134/proxylens
+- **LobeHub MCP Marketplace:** Indexed
+- **`punkpeye/awesome-mcp-servers`** (★99.7k): Open PR #22611 (Glama check passed)
+- **`sbilly/awesome-security`** (★15.3k): Open PR #982
+- **`yzfly/Awesome-MCP-ZH`** (★7.95k): Open PR #2093
+- **`TensorBlock/awesome-mcp-servers`** (★1.54k, `tensorblock.co/mcp`): Open PR #13382
+- **`YuzeHao2023/Awesome-MCP-Servers`** (★1.1k): Open PR #1682
+- **`Sagargupta16/awesome-mcp-servers`** (★1.04k): Open PR #2088 (format & star gates passed)
+- **`rohitg00/awesome-devops-mcp-servers`** (★1.03k): Open PR #595
+
+### High-Leverage Next Actions (To Reach 1,000+ Organic Stars)
+1. **Activate PyPI + GHCR + CI Workflows (5 min):**
+   - Run `gh auth refresh -h github.com -s workflow`, then copy `docs/ci.example.yml`, `docs/workflows/publish-pypi.yml`, and `docs/workflows/docker-ghcr.yml` into `.github/workflows/` and push.
+   - Add `robs12134/proxylens` as a Trusted Publisher on https://pypi.org/manage/account/publishing/ (`publish-pypi.yml`, environment `pypi`) to publish `pip install proxylens` / `uvx proxylens` cleanly.
+2. **Publish to Official MCP Registry (`registry.modelcontextprotocol.io`):**
+   - Once PyPI (`proxylens`) or GHCR (`ghcr.io/robs12134/proxylens:1.2.0`) is live, run `mcp-publisher login github && mcp-publisher validate && mcp-publisher publish` using `server.json` at repo root.
+3. **Human-Submitted Directories (Require Human Account / Policy):**
+   - **AlternativeTo:** https://alternativeto.net/ — list ProxyLens as a free open-source alternative to **Charles Proxy**, **Proxyman**, and **Fiddler**.
+   - **Smithery:** https://smithery.ai/ — import `robs12134/proxylens`.
+   - **`awesome-selfhosted/awesome-selfhosted-data`** (★351k): Eligible **April 2027** (4 months after `v1.1.0`; requires a human-authored PR adding `software/proxylens.yml`).
+   - **`vinta/awesome-python`** (★343k): Apply once PyPI downloads grow organically.
+4. **Coordinated Launch Day (Biggest Driver of 500–1,000+ Organic Stars):**
+   - Record a crisp 30-second GIF/MP4 demo showing `proxylens start` + live HTTPS capture + Map Local + compact JSON schema query, embed it right under the banner in `README.md`.
+   - Launch on **Show HN** (Tuesday–Thursday, 14:00–16:00 UTC) + same-day posts to **`r/ClaudeAI`**, **`r/mcp`**, **`r/Python`**, **`r/selfhosted`**, **`r/netsec`**, **`r/androiddev`**, and **X (`@robs_builds`)** using the copy below.
 
 ---
 
