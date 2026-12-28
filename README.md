@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/UI-Live%20Web%20Inspector-a855f7?style=flat-square" alt="Live Web Inspector" />
   <a href="https://mcpservers.org/servers/robs12134/proxylens"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-robs12134-proxylens-3f347b71"><img src="https://mcp-index.tensorblock.co/v1/servers/github-robs12134-proxylens-3f347b71/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 ---
