@@ -109,7 +109,30 @@ Route any browser, Android emulator, or physical iOS device through ProxyLens an
 
 ## Quickstart
 
-### 1. Clone & Install (Python 3.12+ via `uv`)
+### Option A: Run Instantly with `uvx` or `pip` (CLI + MCP)
+
+```bash
+# Install from GitHub (or PyPI once published)
+uv tool install git+https://github.com/robs12134/proxylens.git
+
+# Verify environment & start proxy + Live Web Inspector (http://127.0.0.1:8889/)
+proxylens doctor
+proxylens start --port 8888 --control-port 8889
+
+# Generate MCP config for Claude Code, Claude Desktop, Cursor, Windsurf, or Antigravity
+proxylens setup claude-code
+```
+
+### Option B: Self-Host with Docker Compose
+
+```bash
+git clone https://github.com/robs12134/proxylens.git
+cd proxylens
+docker compose up -d
+# Proxy: http://127.0.0.1:8888  |  Live Web Inspector UI: http://127.0.0.1:8889/
+```
+
+### Option C: Clone & Develop Locally (`uv`)
 
 ```bash
 git clone https://github.com/robs12134/proxylens.git
@@ -118,6 +141,23 @@ uv sync --python 3.12 --extra dev
 
 # Register the MCP server & agent skill in one command
 python3 install.py
+```
+
+### Standalone CLI Highlights (No AI Client Required)
+
+ProxyLens works both as an **MCP server for AI coding agents** and as a **standalone terminal + web debugging proxy** (open-source alternative to Charles Proxy & Proxyman):
+
+```bash
+proxylens start                                               # Start proxy (:8888) + Live Web Inspector (:8889)
+proxylens chrome launch --url https://httpbin.org/json        # Launch isolated proxied Chrome (no OS cert changes)
+proxylens ssl add "api.example.com:443"                       # Live selective HTTPS decryption (zero restart)
+proxylens flows --host api.example.com                        # Table view of captured traffic
+proxylens inspect 1                                           # Inspect headers, timings, schema & body
+proxylens grep "access_token" --scope response_body           # Grep decompressed, pretty-printed payloads
+proxylens to-dict 1 --query "data.items[0:5].id"              # Query multi-MB JSON/gRPC/GraphQL responses
+proxylens mock add --host api.example.com --path /v1/pricing --body '{"tier":"pro"}'
+proxylens throttle set --preset 3g                            # Simulate 3G / 4G / lossy Wi-Fi / offline
+proxylens diff 1 2                                            # Structural header + dictionary diff
 ```
 
 ### 2. Manual MCP Client Configuration

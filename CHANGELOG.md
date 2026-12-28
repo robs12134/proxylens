@@ -2,6 +2,22 @@
 
 All notable changes to **ProxyLens** are documented in this file.
 
+## [1.2.0] - 2026-12-28
+
+### Added
+- **Expanded Standalone CLI (`proxylens`):**
+  - `proxylens doctor` — checks Python, `mitmproxy`, CA certificate readiness, proxy/inspector ports, Chrome/ADB availability, and daemon state.
+  - `proxylens flows` & `proxylens inspect` & `proxylens diff` — inspect and diff captured traffic directly from the terminal (table or `--json`).
+  - `proxylens mock` — add/list/remove/clear Map Local rules from the command line.
+  - `proxylens throttle` — toggle 3G/4G/offline/custom network throttling presets from the CLI.
+  - `proxylens chrome` — launch/control the isolated proxied Chrome browser from the CLI.
+  - `proxylens setup <claude-code|claude-desktop|cursor|windsurf|antigravity|codex>` — generates (or writes with `--write`) ready-to-paste MCP client configuration.
+  - `proxylens mcp` & `--version` — direct MCP stdio server launcher and version flag.
+- **Self-Hosted Docker Compose (`docker-compose.yml`):** One-command self-hosted deployment exposing the proxy (`127.0.0.1:8888`) and Live Web Inspector UI (`127.0.0.1:8889`) with persistent volume storage.
+- **Official MCP Registry Metadata (`server.json`):** Schema-compliant descriptor for `io.github.robs12134/proxylens` (PyPI + GHCR OCI packages).
+- **PyPI & GHCR Packaging Metadata:** Complete PyPI classifiers, project URLs, and GitHub Actions workflow templates (`docs/workflows/publish-pypi.yml`, `docs/workflows/docker-ghcr.yml`).
+- **CLI Unit Test Suite (`tests/test_cli.py`)** covering version, doctor, mock, throttle, flows, inspect, and client setup commands.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

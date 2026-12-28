@@ -1,0 +1,37 @@
+services:
+  proxylens:
+    build: .
+    image: ghcr.io/robs12134/proxylens:latest
+    container_name: proxylens
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8888" # HTTP/HTTPS proxy listener
+      - "127.0.0.1:8889:8889" # Control API & Live Web Inspector UI
+    environment:
+      - CHARLES_MCP_DATA_DIR=/data/proxylens
+      - CHARLES_MCP_PORT=8888
+      - CHARLES_MCP_CONTROL_PORT=8889
+    volumes:
+      - proxylens_data:/data/proxylens
+    entrypoint:
+      [
+        "uv",
+        "run",
+        "--no-dev",
+        "python",
+        "-m",
+        "charles_mcp.daemon",
+        "--data-dir",
+        "/data/proxylens",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8888",
+        "--control-host",
+        "0.0.0.0",
+        "--control-port",
+        "8889",
+      ]
+
+volumes:
+  proxylens_data:

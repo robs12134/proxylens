@@ -4,15 +4,50 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxylens"
-version = "1.1.0"
-description = "ProxyLens — Enterprise AI-native HTTP/HTTPS/HTTP2/WebSocket debugging proxy MCP server with selective SSL, Map Local/Remote, Rewrites, Breakpoints, Throttling, Live Web Inspector, Chrome & Android/iOS setup."
+version = "1.2.0"
+description = "AI-native multi-protocol HTTP/HTTPS/HTTP2/WebSocket/gRPC/MQTT/DNS debugging proxy CLI, Live Web Inspector & 32-tool MCP server (open-source Charles Proxy & Proxyman alternative)."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12,<3.14"
 authors = [
-    { name = "robs12134" }
+    { name = "Robin Singh", email = "robs12134@gmail.com" }
 ]
-keywords = ["proxylens", "mcp", "proxy", "charles", "proxyman", "mitmproxy", "debugging", "http", "https", "mocking"]
+keywords = [
+    "proxylens",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude-code",
+    "proxy",
+    "charles",
+    "proxyman",
+    "mitmproxy",
+    "debugging",
+    "http",
+    "https",
+    "grpc",
+    "mqtt",
+    "websocket",
+    "mocking",
+    "cli",
+    "devtools",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: Proxy Servers",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Security",
+    "Topic :: Software Development :: Debuggers",
+    "Topic :: Software Development :: Testing :: Mocking",
+]
 dependencies = [
     "mitmproxy>=11.0.0",
     "httpx>=0.27.0",
@@ -21,6 +56,13 @@ dependencies = [
     "cryptography>=42.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/robs12134/proxylens"
+Repository = "https://github.com/robs12134/proxylens"
+Issues = "https://github.com/robs12134/proxylens/issues"
+Changelog = "https://github.com/robs12134/proxylens/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/robs12134/proxylens#readme"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3.0",
@@ -28,8 +70,8 @@ dev = [
 ]
 
 [project.scripts]
-proxylens-mcp = "charles_mcp.server:main"
 proxylens = "charles_mcp.cli:main"
+proxylens-mcp = "charles_mcp.server:main"
 charles-proxy-mcp = "charles_mcp.server:main"
 charles-mcp = "charles_mcp.cli:main"
 
@@ -38,4 +80,5 @@ packages = ["src/charles_mcp"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
