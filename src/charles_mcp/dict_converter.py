@@ -15,6 +15,7 @@ from urllib.parse import parse_qs
 from bs4 import BeautifulSoup
 
 from .protocols.grpc_proto import decode_grpc_body, is_grpc_content_type
+from .redaction import REDACTED_MARKER_RE
 
 
 def _b64url_decode(segment: str) -> bytes:
@@ -422,6 +423,9 @@ def infer_schema(obj: Any, max_depth: int = 5, max_keys: int = 60, _depth: int =
     if isinstance(obj, float):
         return "number"
     if isinstance(obj, str):
+        rm = REDACTED_MARKER_RE.match(obj)
+        if rm:
+            return f"string(redacted, type={rm.group(1)}, len={rm.group(2)})"
         if len(obj) <= 60:
             return f"string(example={obj!r})"
         return f"string(len={len(obj)}, prefix={obj[:40]!r}...)"

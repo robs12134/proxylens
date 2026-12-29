@@ -2,6 +2,16 @@
 
 All notable changes to **ProxyLens** are documented in this file.
 
+## [1.4.0] - 2026-12-29
+
+### Added
+- **Built-In Secret & Token Redaction Layer (`redaction` MCP tool #33 & `proxylens redact` CLI, enabled by default):**
+  - Automatically masks sensitive headers (`Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`, `X-Auth-Token`, etc.), sensitive query parameters (`api_key`, `token`, `secret`, `sig`, etc.), nested JSON/dict fields matching `*token*`, `*secret*`, `*password*`, `*api_key*`, `*cvv*`, and inline Bearer/Basic/JWT/provider API key values (`sk-...`, `ghp_...`, `AKIA...`) before writing to disk.
+  - Preserves **key paths, structural JSON types, and byte lengths** (`[REDACTED:jwt:len=184]` / `string(redacted, type=jwt, len=184)` in `response_schema.json`) so coding agents can inspect auth/API schemas without ever seeing raw secrets.
+  - Safely preserves non-PII JWT metadata (`alg`, `typ`, `exp`, `iat`, `iss`, `aud`) while masking `sub`/`email`/custom claims unless `preserve_jwt_claims=True`.
+  - Configurable live via `redaction` MCP tool, `proxylens redact status|enable|disable|add-key|add-header|add-query|reset`, or `PROXYLENS_REDACT=0`.
+- **Unit & Persistence Test Suite (`tests/test_redaction.py`)** verifying zero raw secret leakage across every captured file (`request_raw.http`, `response_raw.http`, `*_headers.json`, `*_body.txt`, `*_body.bin`, `*_dict.json`, `response_schema.json`, `meta.json`, `index.jsonl`).
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

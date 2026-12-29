@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+" />
-  <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio%20(32%20Tools)-6366f1?style=flat-square" alt="MCP Stdio 32 Tools" />
+  <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio%20(33%20Tools)-6366f1?style=flat-square" alt="MCP Stdio 33 Tools" />
   <img src="https://img.shields.io/badge/Protocols-HTTP%2F2%20%7C%20MQTT%20%7C%20gRPC%20%7C%20WS%20%7C%20DNS%20%7C%20SOCKS5%20%7C%20CoAP-0891b2?style=flat-square" alt="Multi-Protocol" />
   <img src="https://img.shields.io/badge/Clients-Chrome%20%7C%20Android%20%7C%20iOS%20%7C%20IoT-10b981?style=flat-square" alt="Chrome Android iOS IoT" />
   <img src="https://img.shields.io/badge/UI-Live%20Web%20Inspector-a855f7?style=flat-square" alt="Live Web Inspector" />
@@ -27,11 +27,12 @@
 
 Modern engineering teams and AI coding agents need to inspect encrypted APIs, mock production endpoints, inject headers, simulate poor mobile networks, and query multi-megabyte payloads without clicking through desktop GUIs or overflowing LLM context windows.
 
-**ProxyLens** bridges that gap by combining a production-grade `mitmproxy` HTTP/2 + TLS 1.3 engine, a **32-tool MCP control plane**, a **live dark-mode Web Inspector**, and a **grep- & dictionary-ready filesystem capture store**:
+**ProxyLens** bridges that gap by combining a production-grade `mitmproxy` HTTP/2 + TLS 1.3 engine, a **33-tool MCP control plane**, a **live dark-mode Web Inspector**, and a **grep- & dictionary-ready filesystem capture store** with **default-on secret/token redaction**:
 
 | Capability | Browser DevTools | Charles / Proxyman GUI | Raw `mitmproxy` | **ProxyLens** |
 | :--- | :---: | :---: | :---: | :---: |
-| Native MCP tools for AI agents (32 tools) | — | — | — | **Built-in** |
+| Native MCP tools for AI agents (33 tools) | — | — | — | **Built-in** |
+| Default-on secret/token redaction (headers, cookies, JWTs, JSON) | — | Manual | Custom scripts | **Built-in (Path & Type Preserved)** |
 | Selective SSL Proxying + auto-flush stale sockets | — | Manual flush | Scripted | **Live (Zero Restart)** |
 | Map Local / Map Remote / Rewrite / Breakpoints | Limited | GUI only | Custom scripts | **Live Hot-Reload** |
 | Filesystem capture (`flows/`, `by_host/`, pretty `grep`) | — | Binary `.chls` | Binary dump | **Grep & `jq` Native** |

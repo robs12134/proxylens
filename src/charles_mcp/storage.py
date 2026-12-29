@@ -23,6 +23,13 @@ from .dict_converter import (
     parse_headers_metadata,
 )
 from .protocols.ws_subprotocols import decode_websocket_payload
+from .redaction import (
+    redact_dict,
+    redact_header_metadata,
+    redact_headers,
+    redact_inline_secrets,
+    redact_url,
+)
 
 
 def _slugify(value: str, max_len: int = 42) -> str:
@@ -346,11 +353,15 @@ class SessionStore:
         error_message: str | None = None,
         max_body_bytes: int = 25 * 1024 * 1024,
         existing_flow_dir: Path | None = None,
+        redaction_config: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Persist a complete HTTP/HTTPS flow to the filesystem session store."""
         with self._lock:
             sdir = self.active_dir
-            parsed = urlsplit(url)
+            redact_on = bool(redaction_config and redaction_config.get("enabled", False))
+            redact_stats: dict[str, int] = {}
+            stored_url = redact_url(url, redaction_config, redact_stats) if redact_on and redaction_config else url
+            parsed = urlsplit(stored_url)
             scheme = parsed.scheme or "http"
             host = parsed.hostname or "unknown"
             port = parsed.port or (443 if scheme == "https" else 80)
@@ -378,28 +389,60 @@ class SessionStore:
             req_bytes = request_body[:max_body_bytes]
             resp_bytes = response_body[:max_body_bytes]
 
+            # Parse raw headers before masking so JWT header metadata can be extracted safely
+            raw_req_hdr_meta = parse_headers_metadata(request_headers, urlsplit(url).query or "")
+            raw_resp_hdr_meta = parse_headers_metadata(response_headers)
+
+            if redact_on and redaction_config:
+                stored_req_headers = redact_headers(request_headers, redaction_config, redact_stats)
+                stored_resp_headers = redact_headers(response_headers, redaction_config, redact_stats)
+                req_hdr_meta = parse_headers_metadata(stored_req_headers, query)
+                req_hdr_meta["jwt_decoded"] = raw_req_hdr_meta.get("jwt_decoded", [])
+                req_hdr_meta = redact_header_metadata(req_hdr_meta, redaction_config, redact_stats)
+                resp_hdr_meta = parse_headers_metadata(stored_resp_headers)
+                resp_hdr_meta["jwt_decoded"] = raw_resp_hdr_meta.get("jwt_decoded", [])
+                resp_hdr_meta = redact_header_metadata(resp_hdr_meta, redaction_config, redact_stats)
+            else:
+                stored_req_headers = request_headers
+                stored_resp_headers = response_headers
+                req_hdr_meta = raw_req_hdr_meta
+                resp_hdr_meta = raw_resp_hdr_meta
+
             # Raw HTTP headers (grep-friendly)
             req_line = f"{method.upper()} {path}{('?' + query) if query else ''} {http_version}"
-            req_raw = req_line + "\n" + "\n".join(f"{k}: {v}" for k, v in request_headers) + "\n"
+            req_raw = req_line + "\n" + "\n".join(f"{k}: {v}" for k, v in stored_req_headers) + "\n"
             (flow_dir / "request_raw.http").write_text(req_raw, encoding="utf-8")
 
-            req_hdr_meta = parse_headers_metadata(request_headers, query)
             (flow_dir / "request_headers.json").write_text(
                 json.dumps(req_hdr_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
             )
 
             resp_line = f"{http_version} {status_code or 0} {reason}"
-            resp_raw = resp_line + "\n" + "\n".join(f"{k}: {v}" for k, v in response_headers) + "\n"
+            resp_raw = resp_line + "\n" + "\n".join(f"{k}: {v}" for k, v in stored_resp_headers) + "\n"
             (flow_dir / "response_raw.http").write_text(resp_raw, encoding="utf-8")
 
-            resp_hdr_meta = parse_headers_metadata(response_headers)
             (flow_dir / "response_headers.json").write_text(
                 json.dumps(resp_hdr_meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
             )
 
             # Bodies & automatic dictionary + schema conversion
-            (flow_dir / "request_body.bin").write_bytes(req_bytes)
             req_text, req_dict, req_fmt = body_to_text_and_dict(req_bytes, req_ct)
+            if redact_on and redaction_config:
+                if req_dict is not None:
+                    req_dict = redact_dict(req_dict, redaction_config, redact_stats)
+                if req_text is not None:
+                    if req_fmt in ("json", "graphql", "jsonrpc", "form_urlencoded", "multipart", "grpc") and req_dict is not None:
+                        req_text = json.dumps(req_dict, indent=2, ensure_ascii=False)
+                    elif redaction_config.get("mask_value_patterns", True):
+                        req_text = redact_inline_secrets(req_text, redact_stats)
+                if redaction_config.get("redact_raw_files", True) and req_text is not None:
+                    req_bytes_to_write = req_text.encode("utf-8")
+                else:
+                    req_bytes_to_write = req_bytes
+            else:
+                req_bytes_to_write = req_bytes
+
+            (flow_dir / "request_body.bin").write_bytes(req_bytes_to_write)
             if req_text is not None:
                 (flow_dir / "request_body.txt").write_text(req_text, encoding="utf-8")
             if req_dict is not None:
@@ -407,8 +450,23 @@ class SessionStore:
                     json.dumps(req_dict, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
                 )
 
-            (flow_dir / "response_body.bin").write_bytes(resp_bytes)
             resp_text, resp_dict, resp_fmt = body_to_text_and_dict(resp_bytes, resp_ct)
+            if redact_on and redaction_config:
+                if resp_dict is not None:
+                    resp_dict = redact_dict(resp_dict, redaction_config, redact_stats)
+                if resp_text is not None:
+                    if resp_fmt in ("json", "graphql", "jsonrpc", "form_urlencoded", "multipart", "grpc") and resp_dict is not None:
+                        resp_text = json.dumps(resp_dict, indent=2, ensure_ascii=False)
+                    elif redaction_config.get("mask_value_patterns", True):
+                        resp_text = redact_inline_secrets(resp_text, redact_stats)
+                if redaction_config.get("redact_raw_files", True) and resp_text is not None:
+                    resp_bytes_to_write = resp_text.encode("utf-8")
+                else:
+                    resp_bytes_to_write = resp_bytes
+            else:
+                resp_bytes_to_write = resp_bytes
+
+            (flow_dir / "response_body.bin").write_bytes(resp_bytes_to_write)
             if resp_text is not None:
                 (flow_dir / "response_body.txt").write_text(resp_text, encoding="utf-8")
             if resp_dict is not None:
@@ -451,7 +509,7 @@ class SessionStore:
                 "port": port,
                 "path": path,
                 "query": query,
-                "url": url,
+                "url": stored_url,
                 "status_code": status_code,
                 "reason": reason,
                 "request_content_type": req_ct,
@@ -470,6 +528,8 @@ class SessionStore:
                 "client_addr": client_addr,
                 "server_addr": server_addr,
                 "rules_applied": rules_applied or [],
+                "redacted": redact_on,
+                "redaction_stats": redact_stats if redact_on else {},
                 "error": error_message,
                 "tags": [],
                 "notes": "",
@@ -490,13 +550,14 @@ class SessionStore:
                 "host": host,
                 "port": port,
                 "path": path,
-                "url": url,
+                "url": stored_url,
                 "status": status_code,
                 "mime": resp_mime,
                 "req_bytes": len(request_body),
                 "resp_bytes": len(response_body),
                 "duration_ms": round(duration_ms, 2),
                 "ssl_intercepted": ssl_intercepted,
+                "redacted": redact_on,
                 "rules_applied": rules_applied or [],
                 "error": error_message,
                 "flow_dir": str(flow_dir),

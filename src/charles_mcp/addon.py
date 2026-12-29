@@ -639,6 +639,7 @@ class CharlesAddon:
             server_addr=server_addr,
             rules_applied=rules_applied,
             max_body_bytes=int(self.rules.state.get("max_body_bytes", 25 * 1024 * 1024)),
+            redaction_config=self.rules.get_redaction_config(),
         )
         flow.metadata["charles_saved_flow_dir"] = row["flow_dir"]
         flow.metadata["charles_saved_flow_id"] = row["flow_id"]

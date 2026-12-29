@@ -1579,3 +1579,52 @@ class CharlesController:
             }
 
         raise ValueError(f"Unsupported protocol_inspect_replay action: {action}")
+
+    # 33. redaction
+    def redaction(
+        self,
+        action: str = "status",
+        enabled: bool | None = None,
+        mask_headers: list[str] | None = None,
+        mask_key_patterns: list[str] | None = None,
+        mask_query_params: list[str] | None = None,
+        add_headers: list[str] | None = None,
+        add_key_patterns: list[str] | None = None,
+        add_query_params: list[str] | None = None,
+        mask_value_patterns: bool | None = None,
+        redact_raw_files: bool | None = None,
+        preserve_jwt_claims: bool | None = None,
+    ) -> dict[str, Any]:
+        """Configure secret & token redaction for persisted captures & schemas (preserves key paths, types & lengths)."""
+        act = action.lower()
+        if act == "status":
+            self.rules.reload()
+            return {"redaction": self.rules.get_redaction_config()}
+        if act == "enable":
+            cfg = self.rules.set_redaction(enabled=True)
+            self._sync_rules_to_daemon()
+            return {"redaction": cfg}
+        if act == "disable":
+            cfg = self.rules.set_redaction(enabled=False)
+            self._sync_rules_to_daemon()
+            return {"redaction": cfg}
+        if act == "reset":
+            cfg = self.rules.set_redaction(reset=True)
+            self._sync_rules_to_daemon()
+            return {"redaction": cfg}
+        if act in ("set", "configure", "add"):
+            cfg = self.rules.set_redaction(
+                enabled=enabled,
+                mask_headers=mask_headers,
+                mask_key_patterns=mask_key_patterns,
+                mask_query_params=mask_query_params,
+                add_headers=add_headers,
+                add_key_patterns=add_key_patterns,
+                add_query_params=add_query_params,
+                mask_value_patterns=mask_value_patterns,
+                redact_raw_files=redact_raw_files,
+                preserve_jwt_claims=preserve_jwt_claims,
+            )
+            self._sync_rules_to_daemon()
+            return {"redaction": cfg}
+        raise ValueError(f"Unsupported redaction action: {action}")

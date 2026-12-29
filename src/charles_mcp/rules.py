@@ -20,6 +20,7 @@ from .config import (
     match_host_port,
     normalize_host_pattern,
 )
+from .redaction import default_redaction_config
 
 
 def _new_id(prefix: str) -> str:
@@ -97,6 +98,7 @@ def default_rules_state() -> dict[str, Any]:
             "services": [],  # {"id", "name", "protocol", "local_port", "target_host", "target_port", "tls", "enabled"}
         },
         "protocol_rules": [],  # {"id", "name", "protocol", "direction", "topic", "event", "match_text", "replace_text", "replace_payload", "regex", "action", "delay_ms", "enabled"}
+        "redaction": default_redaction_config(),
     }
 
 
@@ -545,3 +547,69 @@ class RuleManager:
                     continue
                 out.append(copy.deepcopy(r))
             return out
+
+    # ---------- Secret & Token Redaction ----------
+    def get_redaction_config(self) -> dict[str, Any]:
+        with self._lock:
+            cfg = self.state.get("redaction")
+            if not isinstance(cfg, dict):
+                cfg = default_redaction_config()
+                self.state["redaction"] = cfg
+            return copy.deepcopy(cfg)
+
+    def set_redaction(
+        self,
+        *,
+        enabled: bool | None = None,
+        mask_headers: list[str] | None = None,
+        mask_key_patterns: list[str] | None = None,
+        mask_query_params: list[str] | None = None,
+        add_headers: list[str] | None = None,
+        add_key_patterns: list[str] | None = None,
+        add_query_params: list[str] | None = None,
+        mask_value_patterns: bool | None = None,
+        redact_raw_files: bool | None = None,
+        preserve_jwt_claims: bool | None = None,
+        reset: bool = False,
+    ) -> dict[str, Any]:
+        with self._lock:
+            if reset or not isinstance(self.state.get("redaction"), dict):
+                self.state["redaction"] = default_redaction_config()
+            cfg = self.state["redaction"]
+            if enabled is not None:
+                cfg["enabled"] = bool(enabled)
+            if mask_headers is not None:
+                cfg["mask_headers"] = [h.lower().strip() for h in mask_headers if h.strip()]
+            if mask_key_patterns is not None:
+                cfg["mask_key_patterns"] = [p.strip() for p in mask_key_patterns if p.strip()]
+            if mask_query_params is not None:
+                cfg["mask_query_params"] = [q.lower().strip() for q in mask_query_params if q.strip()]
+            if add_headers:
+                cur = list(cfg.get("mask_headers", []))
+                for h in add_headers:
+                    hl = h.lower().strip()
+                    if hl and hl not in cur:
+                        cur.append(hl)
+                cfg["mask_headers"] = cur
+            if add_key_patterns:
+                cur = list(cfg.get("mask_key_patterns", []))
+                for p in add_key_patterns:
+                    ps = p.strip()
+                    if ps and ps not in cur:
+                        cur.append(ps)
+                cfg["mask_key_patterns"] = cur
+            if add_query_params:
+                cur = list(cfg.get("mask_query_params", []))
+                for q in add_query_params:
+                    ql = q.lower().strip()
+                    if ql and ql not in cur:
+                        cur.append(ql)
+                cfg["mask_query_params"] = cur
+            if mask_value_patterns is not None:
+                cfg["mask_value_patterns"] = bool(mask_value_patterns)
+            if redact_raw_files is not None:
+                cfg["redact_raw_files"] = bool(redact_raw_files)
+            if preserve_jwt_claims is not None:
+                cfg["preserve_jwt_claims"] = bool(preserve_jwt_claims)
+            self._save_unlocked()
+            return copy.deepcopy(cfg)

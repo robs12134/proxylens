@@ -257,6 +257,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_setup.add_argument("--use-uvx", action="store_true", help="Use `uvx --from proxylens proxylens-mcp` in config")
     p_setup.add_argument("--write", action="store_true", help="Write the MCP entry directly into the client config file")
 
+    # Secret & token redaction
+    p_redact = sub.add_parser("redact", help="Configure automatic secret/token redaction on captured traffic")
+    p_redact.add_argument("action", choices=["status", "enable", "disable", "add-key", "add-header", "add-query", "reset"])
+    p_redact.add_argument("pattern", nargs="?", default=None, help="Key glob, header name, or query param to mask")
+
     return parser
 
 
@@ -385,6 +390,15 @@ def main(argv: list[str] | None = None) -> None:
                 write=args.write,
             )
         )
+    elif args.cmd == "redact":
+        if args.action in ("status", "enable", "disable", "reset"):
+            _print(ctrl.redaction(action=args.action))
+        elif args.action == "add-key":
+            _print(ctrl.redaction(action="add", add_key_patterns=[args.pattern] if args.pattern else []))
+        elif args.action == "add-header":
+            _print(ctrl.redaction(action="add", add_headers=[args.pattern] if args.pattern else []))
+        elif args.action == "add-query":
+            _print(ctrl.redaction(action="add", add_query_params=[args.pattern] if args.pattern else []))
 
 
 if __name__ == "__main__":

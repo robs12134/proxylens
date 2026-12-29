@@ -230,12 +230,12 @@ def test_mcp_stdio_server_handshake_and_tools_list(tmp_path: Path) -> None:
 
         assert r1["result"]["serverInfo"]["name"] == "proxylens"
         tool_names = [t["name"] for t in r2["result"]["tools"]]
-        assert len(tool_names) == 32
+        assert len(tool_names) == 33
         for expected in (
             "proxy_control", "ssl_proxying", "map_local", "map_remote", "rewrite_rules",
             "breakpoints", "network_throttle", "traffic_grep", "traffic_to_dict",
             "traffic_transform_script", "browser_chrome", "mobile_setup",
-            "protocol_listeners", "protocol_rules", "protocol_inspect_replay",
+            "protocol_listeners", "protocol_rules", "protocol_inspect_replay", "redaction",
         ):
             assert expected in tool_names
 

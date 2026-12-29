@@ -638,6 +638,30 @@ TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "redaction",
+        "description": "Configure automatic secret & token redaction for persisted captures, headers, cookies, query params, and JSON schemas (enabled by default; preserves key paths, types & byte lengths while hiding raw secrets).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": ["status", "enable", "disable", "configure", "add", "reset"],
+                    "default": "status",
+                },
+                "enabled": {"type": "boolean"},
+                "mask_headers": {"type": "array", "items": {"type": "string"}},
+                "mask_key_patterns": {"type": "array", "items": {"type": "string"}},
+                "mask_query_params": {"type": "array", "items": {"type": "string"}},
+                "add_headers": {"type": "array", "items": {"type": "string"}},
+                "add_key_patterns": {"type": "array", "items": {"type": "string"}},
+                "add_query_params": {"type": "array", "items": {"type": "string"}},
+                "mask_value_patterns": {"type": "boolean"},
+                "redact_raw_files": {"type": "boolean"},
+                "preserve_jwt_claims": {"type": "boolean"},
+            },
+        },
+    },
 ]
 
 
