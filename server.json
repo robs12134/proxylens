@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.robs12134/proxylens",
   "title": "ProxyLens",
-  "description": "AI-native multi-protocol HTTP/HTTPS/HTTP2/WebSocket/gRPC/MQTT/DNS debugging proxy with 33 MCP tools, automatic secret/token redaction, Live Web Inspector, and Charles/Proxyman parity.",
+  "description": "Open-source Charles Proxy / Proxyman alternative with 33 MCP tools, CLI, Web UI & token redaction.",
   "repository": {
     "url": "https://github.com/robs12134/proxylens",
     "source": "github"
@@ -13,13 +13,6 @@
       "registryType": "pypi",
       "identifier": "proxylens",
       "version": "1.4.0",
-      "transport": {
-        "type": "stdio"
-      }
-    },
-    {
-      "registryType": "oci",
-      "identifier": "ghcr.io/robs12134/proxylens:1.4.0",
       "transport": {
         "type": "stdio"
       }
