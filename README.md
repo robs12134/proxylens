@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/proxylens/"><img src="https://img.shields.io/pypi/v/proxylens?style=flat-square&logo=pypi&logoColor=white&color=3776AB" alt="PyPI Version" /></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio%20(33%20Tools)-6366f1?style=flat-square" alt="MCP Stdio 33 Tools" />
   <img src="https://img.shields.io/badge/Protocols-HTTP%2F2%20%7C%20MQTT%20%7C%20gRPC%20%7C%20WS%20%7C%20DNS%20%7C%20SOCKS5%20%7C%20CoAP-0891b2?style=flat-square" alt="Multi-Protocol" />
@@ -115,11 +116,15 @@ Route any browser, Android emulator, or physical iOS device through ProxyLens an
 
 ## Quickstart
 
-### Option A: Run Instantly with `uvx` or `pip` (CLI + MCP)
+### Option A: Install from PyPI (`pip`, `uv tool`, or `uvx`) — Recommended
 
 ```bash
-# Install from GitHub (or PyPI once published)
-uv tool install git+https://github.com/robs12134/proxylens.git
+# Run immediately without cloning (requires Python 3.12 or 3.13)
+pip install proxylens
+# or with uv:
+uv tool install proxylens
+# or zero-install ephemeral run:
+uvx proxylens doctor
 
 # Verify environment & start proxy + Live Web Inspector (http://127.0.0.1:8889/)
 proxylens doctor
@@ -190,8 +195,8 @@ Compatible with **Antigravity**, **Claude Code / Desktop**, **Cursor**, **Windsu
 {
   "mcpServers": {
     "proxylens": {
-      "command": "/path/to/proxylens/.venv/bin/python",
-      "args": ["-m", "charles_mcp.server"],
+      "command": "uvx",
+      "args": ["--from", "proxylens", "proxylens-mcp"],
       "env": {
         "CHARLES_MCP_DATA_DIR": "~/.local/share/proxylens",
         "CHARLES_MCP_PORT": "8888",
