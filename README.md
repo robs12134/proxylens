@@ -17,6 +17,10 @@
   <a href="https://www.tensorblock.co/mcp/servers/github-robs12134-proxylens-3f347b71"><img src="https://mcp-index.tensorblock.co/v1/servers/github-robs12134-proxylens-3f347b71/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
+<p align="center">
+  <img src="assets/demo.gif" alt="ProxyLens walkthrough — Live Web Inspector, Compact JSON Schema View, and Root CA Onboarding Portal" width="100%" />
+</p>
+
 ---
 
 ## Why ProxyLens?
