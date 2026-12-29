@@ -1,23 +1,24 @@
 # ProxyLens Launch & Distribution Kit
 
 Repository: https://github.com/robs12134/proxylens
-Release: https://github.com/robs12134/proxylens/releases/tag/v1.2.0
+Release: https://github.com/robs12134/proxylens/releases/tag/v1.3.0
+Dev.to Deep-Dive: https://dev.to/robs12134/i-built-an-open-source-charles-proxy-proxyman-alternative-for-ai-agents-terminals-32-mcp-tools-3ond
+X Launch Thread: https://x.com/robs_builds/status/2137758400037671221
 
 ---
 
 ## 0. Directory Listing & 1,000+ Star Roadmap
 
-### Live & Submitted Awesome Lists / Directories
+### Live & Submitted Awesome Lists / Directories / Newsletters
 - **Glama MCP Directory:** Live — https://glama.ai/mcp/servers/robs12134/proxylens
 - **mcpservers.org** (feeds `wong2/awesome-mcp-servers`): Live — https://mcpservers.org/servers/robs12134/proxylens
+- **TensorBlock MCP Index (`tensorblock.co/mcp`):** Live (Merged PR #13382)
+- **Sagargupta16 Awesome MCP (`sagargupta.online`):** Live (Merged PR #2088)
 - **LobeHub MCP Marketplace:** Indexed
-- **`punkpeye/awesome-mcp-servers`** (★99.7k): Open PR #22611 (Glama check passed)
-- **`sbilly/awesome-security`** (★15.3k): Open PR #982
-- **`yzfly/Awesome-MCP-ZH`** (★7.95k): Open PR #2093
-- **`TensorBlock/awesome-mcp-servers`** (★1.54k, `tensorblock.co/mcp`): Open PR #13382
-- **`YuzeHao2023/Awesome-MCP-Servers`** (★1.1k): Open PR #1682
-- **`Sagargupta16/awesome-mcp-servers`** (★1.04k): Open PR #2088 (format & star gates passed)
-- **`rohitg00/awesome-devops-mcp-servers`** (★1.03k): Open PR #595
+- **Dev.to Engineering Deep-Dive:** Published (`#python #opensource #mcp #webdev`)
+- **PyCoder's Weekly Newsletter:** Submitted
+- **Console.dev Newsletter (`hello@console.dev`):** Pitched
+- **Open Awesome-List PRs (9):** `punkpeye#22611` (99.7k), `enaqx/awesome-pentest#876` (28.1k), `sbilly/awesome-security#982` (15.3k), `yzfly/Awesome-MCP-ZH#2093` (7.95k), `yosriady/awesome-api-devtools#284` (4.0k), `vaib25vicky/awesome-mobile-security#51` (3.6k), `YuzeHao2023#1682` (1.1k), `rohitg00#595` (1.03k), `devtoolsd#600` (700)
 
 ### High-Leverage Next Actions (To Reach 1,000+ Organic Stars)
 1. **Activate PyPI + GHCR + CI Workflows (5 min):**
