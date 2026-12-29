@@ -361,5 +361,7 @@ Released under the [MIT License](LICENSE).
   <img width="380" height="200" src="https://glama.ai/mcp/servers/robs12134/proxylens/badge" alt="ProxyLens MCP server on Glama" />
 </a>
 
-ProxyLens is listed on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/robs12134/proxylens), where you can browse all 32 tools, review automated quality/security checks, and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+ProxyLens is listed on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/robs12134/proxylens), where you can browse all 33 tools, review automated quality/security checks, and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+
+<!-- mcp-name: io.github.robs12134/proxylens -->
 

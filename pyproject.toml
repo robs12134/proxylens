@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxylens"
-version = "1.4.0"
+version = "1.4.1"
 description = "AI-native multi-protocol HTTP/HTTPS/HTTP2/WebSocket/gRPC/MQTT/DNS debugging proxy CLI, Live Web Inspector & 33-tool MCP server with built-in secret redaction (open-source Charles Proxy & Proxyman alternative)."
 readme = "README.md"
 license = { file = "LICENSE" }

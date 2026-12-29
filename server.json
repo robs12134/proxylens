@@ -7,12 +7,12 @@
     "url": "https://github.com/robs12134/proxylens",
     "source": "github"
   },
-  "version": "1.4.0",
+  "version": "1.4.1",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "proxylens",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "transport": {
         "type": "stdio"
       }
