@@ -2,6 +2,13 @@
 
 All notable changes to **ProxyLens** are documented in this file.
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- **OpenAPI 3.1 Spec Auto-Generator (`proxylens export-openapi` & `import_export(action="export_openapi")`):** Synthesizes valid OpenAPI 3.1.0 JSON specs straight from captured live HTTP/HTTPS traffic — automatically collapsing numeric/UUID/hex path segments into `{id}` path parameters, collecting query parameters, and inferring JSON Schemas from captured request/response payloads (closes #2).
+- **One-Click `Copy cURL` in Live Web Inspector (`http://127.0.0.1:8889/`):** Copy any inspected HTTP/HTTPS flow as a clean shell-escaped `curl` command directly from the inspector header.
+- **Animated Walkthrough GIF (`assets/demo.gif`)** embedded above the fold in `README.md`.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added

@@ -162,6 +162,7 @@ proxylens grep "access_token" --scope response_body           # Grep decompresse
 proxylens to-dict 1 --query "data.items[0:5].id"              # Query multi-MB JSON/gRPC/GraphQL responses
 proxylens mock add --host api.example.com --path /v1/pricing --body '{"tier":"pro"}'
 proxylens throttle set --preset 3g                            # Simulate 3G / 4G / lossy Wi-Fi / offline
+proxylens export-openapi --host api.example.com -o api.json   # Auto-generate OpenAPI 3.1 spec from live traffic
 proxylens diff 1 2                                            # Structural header + dictionary diff
 ```
 

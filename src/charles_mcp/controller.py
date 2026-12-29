@@ -39,6 +39,7 @@ from .replay_har import (
     export_code_snippet,
     export_curl,
     export_har,
+    export_openapi,
     import_har,
     parse_curl,
 )
@@ -1222,6 +1223,9 @@ class CharlesController:
         if act == "export_har":
             out = path or str(self.store.active_dir / "session.har")
             return export_har(self.store, out, host=host, flow_ids=flow_ids)
+        if act == "export_openapi":
+            out = path or str(self.store.active_dir / "openapi.json")
+            return export_openapi(self.store, out, host=host)
         if act == "import_har":
             if not path:
                 raise ValueError("path to .har file is required")

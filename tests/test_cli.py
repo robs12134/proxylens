@@ -78,3 +78,47 @@ def test_cli_setup_generates_client_config(tmp_path: Path, capsys: pytest.Captur
     assert out["written"] is False
     assert "claude mcp add proxylens" in out["cli_command"]
     assert out["config_snippet"]["mcpServers"]["proxylens"]["command"] == "uvx"
+
+
+def test_cli_export_openapi_from_har_session(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    har_file = tmp_path / "sample.har"
+    har_file.write_text(
+        json.dumps(
+            {
+                "log": {
+                    "version": "1.2",
+                    "entries": [
+                        {
+                            "request": {
+                                "method": "GET",
+                                "url": "https://api.example.com/v1/users/42?expand=roles",
+                                "headers": [{"name": "Accept", "value": "application/json"}],
+                            },
+                            "response": {
+                                "status": 200,
+                                "headers": [{"name": "Content-Type", "value": "application/json"}],
+                                "content": {"mimeType": "application/json", "text": '{"id": 42, "name": "Robin"}'},
+                            },
+                        }
+                    ],
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    cli_main(["--data-dir", str(tmp_path), "har-import", str(har_file)])
+    capsys.readouterr()
+
+    out_spec = tmp_path / "openapi.json"
+    cli_main(["--data-dir", str(tmp_path), "export-openapi", "--host", "api.example.com", "-o", str(out_spec)])
+    res = json.loads(capsys.readouterr().out)
+    assert res["flows_processed"] == 1
+    assert res["endpoints"] == 1
+    spec = json.loads(out_spec.read_text(encoding="utf-8"))
+    assert spec["openapi"] == "3.1.0"
+    assert "/v1/users/{id}" in spec["paths"]
+    get_op = spec["paths"]["/v1/users/{id}"]["get"]
+    param_names = {(p["in"], p["name"]) for p in get_op["parameters"]}
+    assert ("path", "id") in param_names
+    assert ("query", "expand") in param_names
+    assert get_op["responses"]["200"]["content"]["application/json"]["schema"]["properties"]["name"]["type"] == "string"

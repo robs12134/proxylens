@@ -1,3 +1,3 @@
 """ProxyLens: AI-native multi-protocol HTTP/HTTPS/MQTT/gRPC/WebSocket/DNS/SOCKS5 debugging proxy CLI & MCP server."""
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"

@@ -548,7 +548,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": ["export_har", "import_har", "export_curl", "parse_curl", "export_code", "export_rules", "import_rules", "reset_rules"],
+                    "enum": ["export_har", "import_har", "export_openapi", "export_curl", "parse_curl", "export_code", "export_rules", "import_rules", "reset_rules"],
                 },
                 "path": {"type": "string"},
                 "flow_id": {"type": "string"},

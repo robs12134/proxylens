@@ -390,9 +390,12 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 
     <section class="inspector">
       <div class="insp-header">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <strong id="inspTitle">Select a flow to inspect</strong>
-          <span class="chip" id="inspStatus">—</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="copyCurlBtn" class="chip" style="cursor:pointer;display:none;" title="Copy request as cURL">Copy cURL</button>
+            <span class="chip" id="inspStatus">—</span>
+          </div>
         </div>
         <div class="insp-url" id="inspUrl">Click any request on the left to inspect headers, body, dictionary, and schema.</div>
       </div>
@@ -514,7 +517,40 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       document.getElementById("inspTitle").textContent = `${m.method || ""} · #${m.seq || ""}`;
       document.getElementById("inspStatus").textContent = `${m.status_code || "—"} · ${Math.round(m.duration_ms || 0)}ms`;
       document.getElementById("inspUrl").textContent = m.url || "";
+      const curlBtn = document.getElementById("copyCurlBtn");
+      if (curlBtn) {
+        curlBtn.style.display = m.url && m.method !== "CONNECT" ? "inline-block" : "none";
+        curlBtn.textContent = "Copy cURL";
+      }
       renderInspectorTab();
+    }
+
+    function buildCurlFromDetail(detail) {
+      const m = (detail && detail.meta) || {};
+      const hdrs = ((detail && detail.request_headers) || {}).headers || {};
+      const shQuote = s => "'" + String(s).replace(/'/g, "'\"'\"'") + "'";
+      const parts = ["curl", "-X", shQuote(m.method || "GET")];
+      for (const [k, v] of Object.entries(hdrs)) {
+        if (["host", "content-length", "connection"].includes(k.toLowerCase())) continue;
+        parts.push("-H", shQuote(`${k}: ${v}`));
+      }
+      parts.push(shQuote(m.url || ""));
+      return parts.join(" ");
+    }
+
+    const _copyCurlBtn = document.getElementById("copyCurlBtn");
+    if (_copyCurlBtn) {
+      _copyCurlBtn.onclick = async () => {
+        if (!currentDetail) return;
+        const cmd = buildCurlFromDetail(currentDetail);
+        try {
+          await navigator.clipboard.writeText(cmd);
+          _copyCurlBtn.textContent = "Copied!";
+          setTimeout(() => { _copyCurlBtn.textContent = "Copy cURL"; }, 1400);
+        } catch {
+          window.prompt("Copy cURL command:", cmd);
+        }
+      };
     }
 
     function renderInspectorTab() {

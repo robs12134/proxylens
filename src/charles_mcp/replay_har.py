@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import re
 import shlex
 import time
 from pathlib import Path
@@ -462,3 +463,150 @@ def export_code_snippet(store: SessionStore, flow_id: str | int, language: str =
         lines.append(f"    content={body_text!r},")
     lines.extend([")", "print(response.status_code, response.text[:1000])"])
     return "\n".join(lines)
+
+
+_UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+_INT_RE = re.compile(r"^\d+$")
+_HEX_ID_RE = re.compile(r"^[0-9a-fA-F]{24,32}$")
+
+
+def _normalize_openapi_path(raw_path: str) -> tuple[str, list[str]]:
+    """Collapse numeric, UUID, and Mongo/hex ID path segments into `{id}` parameters."""
+    segs = (raw_path or "/").split("/")
+    out: list[str] = []
+    params: list[str] = []
+    seen = 0
+    for seg in segs:
+        if not seg:
+            continue
+        if _INT_RE.match(seg) or _UUID_RE.match(seg) or _HEX_ID_RE.match(seg):
+            seen += 1
+            pname = "id" if seen == 1 else f"id_{seen}"
+            params.append(pname)
+            out.append(f"{{{pname}}}")
+        else:
+            out.append(seg)
+    return ("/" + "/".join(out)) if out else "/", params
+
+
+def _value_to_json_schema(val: Any, depth: int = 0) -> dict[str, Any]:
+    """Infer a compact OpenAPI 3.1 JSON Schema from a parsed Python payload."""
+    if depth >= 6:
+        return {}
+    if val is None:
+        return {"type": "null"}
+    if isinstance(val, bool):
+        return {"type": "boolean"}
+    if isinstance(val, int):
+        return {"type": "integer"}
+    if isinstance(val, float):
+        return {"type": "number"}
+    if isinstance(val, str):
+        return {"type": "string"}
+    if isinstance(val, list):
+        item_schema = _value_to_json_schema(val[0], depth + 1) if val else {}
+        return {"type": "array", "items": item_schema}
+    if isinstance(val, dict):
+        props = {str(k): _value_to_json_schema(v, depth + 1) for k, v in list(val.items())[:50]}
+        return {"type": "object", "properties": props}
+    return {"type": "string"}
+
+
+def export_openapi(
+    store: SessionStore,
+    output_path: str | Path,
+    *,
+    host: str | None = None,
+    title: str | None = None,
+) -> dict[str, Any]:
+    """Synthesize an OpenAPI 3.1.0 JSON specification from captured HTTP/HTTPS flows."""
+    out = Path(output_path).expanduser().resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    flows = store.list_sequence(host=host, limit=5000, reverse=False).get("flows", [])
+    servers: set[str] = set()
+    paths: dict[str, dict[str, Any]] = {}
+    included = 0
+
+    for item in flows:
+        method = str(item.get("method") or "").upper()
+        if method in ("", "CONNECT"):
+            continue
+        raw_url = str(item.get("url") or "")
+        if not raw_url.startswith(("http://", "https://")):
+            continue
+        parts = urlsplit(raw_url)
+        servers.add(f"{parts.scheme}://{parts.netloc}")
+
+        norm_path, path_params = _normalize_openapi_path(parts.path)
+        op_method = method.lower()
+        path_entry = paths.setdefault(norm_path, {})
+        op = path_entry.setdefault(
+            op_method,
+            {
+                "summary": f"{method} {norm_path}",
+                "parameters": [],
+                "responses": {},
+            },
+        )
+
+        existing_param_keys = {(p["in"], p["name"]) for p in op["parameters"]}
+        for pname in path_params:
+            if ("path", pname) not in existing_param_keys:
+                op["parameters"].append({"name": pname, "in": "path", "required": True, "schema": {"type": "string"}})
+                existing_param_keys.add(("path", pname))
+        for qk, _qv in parse_qsl(parts.query, keep_blank_values=True):
+            if ("query", qk) not in existing_param_keys:
+                op["parameters"].append({"name": qk, "in": "query", "required": False, "schema": {"type": "string"}})
+                existing_param_keys.add(("query", qk))
+
+        fdir = store.find_flow_dir(item["flow_id"])
+        req_dict_path = fdir / "request_dict.json"
+        if op_method in ("post", "put", "patch") and req_dict_path.is_file() and "requestBody" not in op:
+            try:
+                req_payload = json.loads(req_dict_path.read_text(encoding="utf-8"))
+                if req_payload is not None:
+                    op["requestBody"] = {
+                        "content": {
+                            "application/json": {"schema": _value_to_json_schema(req_payload)},
+                        }
+                    }
+            except Exception:
+                pass
+
+        status_str = str(item.get("status") or 200)
+        resp_entry = op["responses"].setdefault(status_str, {"description": f"HTTP {status_str} response"})
+        resp_dict_path = fdir / "response_dict.json"
+        if resp_dict_path.is_file() and "content" not in resp_entry:
+            try:
+                resp_payload = json.loads(resp_dict_path.read_text(encoding="utf-8"))
+                if resp_payload is not None:
+                    resp_entry["content"] = {
+                        "application/json": {"schema": _value_to_json_schema(resp_payload)},
+                    }
+            except Exception:
+                pass
+        included += 1
+
+    # Remove empty parameters arrays for cleanliness
+    for path_ops in paths.values():
+        for op in path_ops.values():
+            if not op.get("parameters"):
+                op.pop("parameters", None)
+
+    spec = {
+        "openapi": "3.1.0",
+        "info": {
+            "title": title or (f"{host} API (Captured by ProxyLens)" if host else "Captured API (ProxyLens)"),
+            "version": "1.0.0",
+        },
+        "servers": [{"url": s} for s in sorted(servers)],
+        "paths": dict(sorted(paths.items())),
+    }
+    out.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {
+        "exported_path": str(out),
+        "flows_processed": included,
+        "endpoints": sum(len(v) for v in paths.values()),
+        "servers": sorted(servers),
+    }

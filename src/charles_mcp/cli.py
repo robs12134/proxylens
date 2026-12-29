@@ -222,10 +222,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_chrome.add_argument("--url", default="http://proxylens.local/ssl")
     p_chrome.add_argument("--headless", action="store_true")
 
-    # HAR import
+    # HAR import & OpenAPI export
     p_har = sub.add_parser("har-import", help="Import external HAR file into session directory")
     p_har.add_argument("har_path")
     p_har.add_argument("--new-session", action="store_true")
+
+    p_oapi = sub.add_parser("export-openapi", help="Synthesize an OpenAPI 3.1 JSON spec from captured HTTP/HTTPS traffic")
+    p_oapi.add_argument("--host", default=None, help="Filter endpoints to a specific host")
+    p_oapi.add_argument("--output", "-o", default=None, help="Output file path (default: <session>/openapi.json)")
 
     # Mobile QA
     p_mob = sub.add_parser("mobile", help="Mobile emulator/simulator/device setup")
@@ -354,6 +358,8 @@ def main(argv: list[str] | None = None) -> None:
         _print(ctrl.browser_chrome(action=args.action, url=args.url, headless=args.headless))
     elif args.cmd == "har-import":
         _print(ctrl.import_export(action="import_har", path=args.har_path, create_new_session=args.new_session))
+    elif args.cmd == "export-openapi":
+        _print(ctrl.import_export(action="export_openapi", path=args.output, host=args.host))
     elif args.cmd == "mobile":
         _print(ctrl.mobile_setup(action=args.action, android_mode=args.mode))
     elif args.cmd == "protocols":
