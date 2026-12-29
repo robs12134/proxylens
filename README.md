@@ -134,20 +134,19 @@ proxylens start --port 8888 --control-port 8889
 proxylens setup claude-code
 ```
 
-### Option B: Homebrew (macOS/Linux, tap)
-
-A Homebrew formula template lives in [`Formula/proxylens.rb`](Formula/proxylens.rb),
-pinned to the v1.3.0 release tarball. Once the maintainer has generated the
-Python resources for a release (`brew update-python-resources Formula/proxylens.rb`)
-and published the tap, installation is:
+### Option B: Homebrew (macOS & Linux)
 
 ```bash
-brew tap robs12134/proxylens https://github.com/robs12134/proxylens
+brew tap robs12134/proxylens
 brew install proxylens
 proxylens doctor
 ```
 
-Until the tap is published, use Option A (`uv tool install`) or Docker Compose below.
+Or in a single command:
+
+```bash
+brew install robs12134/proxylens/proxylens
+```
 
 ### Option C: Self-Host with Docker Compose
 

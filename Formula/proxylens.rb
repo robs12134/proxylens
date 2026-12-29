@@ -1,28 +1,37 @@
 class Proxylens < Formula
-  include Language::Python::Virtualenv
-
-  desc "AI-native HTTP/HTTPS/WebSocket debugging proxy CLI and MCP server"
+  desc "AI-native HTTP/HTTPS/WebSocket/gRPC/MQTT debugging proxy CLI, Live Web Inspector & 33-tool MCP server"
   homepage "https://github.com/robs12134/proxylens"
-  url "https://github.com/robs12134/proxylens/releases/download/v1.3.0/proxylens-1.3.0.tar.gz"
-  sha256 "2c6e1a6e8e4ee36cfa504b4b8ba0eda8448c1b918225b723b782d72473ac12f2"
+  url "https://files.pythonhosted.org/packages/7a/57/25bf1558457b4455e0184ad60bd4308efc7fb306a9f0c8c661c7788e54aa/proxylens-1.4.0.tar.gz"
+  sha256 "b948986c266b7587e8e3abb960931e0dd51876da46b689dc6960cb67e448de1e"
   license "MIT"
   head "https://github.com/robs12134/proxylens.git", branch: "main"
 
   depends_on "python@3.12"
 
-  # Python dependencies (mitmproxy, httpx, aiohttp, beautifulsoup4,
-  # cryptography) are pinned as resources. Regenerate them for each
-  # release before publishing the tap:
-  #   brew update-python-resources Formula/proxylens.rb
-  # Until resources are generated, `brew install --build-from-source`
-  # from this tap will fail at the resource stage; the uv/pip and
-  # Docker Compose installs in the README remain the supported paths.
-
   def install
-    virtualenv_install_with_resources
+    venv = libexec/"venv"
+    python = Formula["python@3.12"].opt_bin/"python3.12"
+    system python, "-m", "venv", venv
+
+    ENV["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
+    system venv/"bin/pip", "install", "--no-cache-dir", "--prefer-binary", "."
+
+    bin.install_symlink venv/"bin/proxylens"
+    bin.install_symlink venv/"bin/proxylens-mcp"
+  end
+
+  def caveats
+    <<~EOS
+      Start ProxyLens + Live Web Inspector (http://127.0.0.1:8889/):
+        proxylens doctor
+        proxylens start --port 8888 --control-port 8889
+
+      Configure MCP for Claude Code, Cursor, or Claude Desktop:
+        proxylens setup claude-code
+    EOS
   end
 
   test do
-    assert_match "proxylens", shell_output("#{bin}/proxylens --help")
+    assert_match "proxylens #{version}", shell_output("#{bin}/proxylens --version")
   end
 end
