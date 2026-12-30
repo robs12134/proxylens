@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hmac
+import ipaddress
 import json
 import os
+import secrets
 import signal
 import subprocess
 import sys
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +74,68 @@ def _build_mitm_modes(rules_state: dict[str, Any], proxy_host: str = "127.0.0.1"
     return modes
 
 
+def _host_name(authority: str) -> str:
+    """The name in a Host header, lower-cased, without the port or IPv6 brackets."""
+    authority = authority.strip().lower()
+    if authority.startswith("["):
+        return authority[1:].split("]", 1)[0]
+    return authority.rsplit(":", 1)[0] if ":" in authority else authority
+
+
+def _is_ip(name: str) -> bool:
+    try:
+        ipaddress.ip_address(name)
+    except ValueError:
+        return False
+    return True
+
+
+def _header_ci(headers: Mapping[str, str], name: str) -> str | None:
+    """Case-insensitive header lookup supporting both aiohttp CIMultiDict and plain dicts."""
+    val = headers.get(name)
+    if val is not None:
+        return val
+    target = name.lower()
+    for k, v in headers.items():
+        if k.lower() == target:
+            return v
+    return None
+
+
+def control_request_refusal(headers: Mapping[str, str], extra_hosts: frozenset[str] = frozenset()) -> str | None:
+    """Why a Control API request is refused, or None when it may pass.
+
+    Refuses requests that an untrusted web page open in the user's browser could trigger:
+      - `Host` must be `localhost`, an IP address, or a name listed in
+        CHARLES_MCP_CONTROL_ALLOWED_HOSTS (blocks DNS rebinding);
+      - a request carrying `Origin` must come from the inspector itself (same host and port);
+      - a request marked by the browser as cross-site or same-site (`Sec-Fetch-Site`) is refused.
+    Local clients (the MCP server, the CLI, curl) send none of these browser headers and still pass.
+    """
+    host = (_header_ci(headers, "Host") or "").strip().lower()
+    name = _host_name(host)
+    if not host or not (name == "localhost" or _is_ip(name) or name in extra_hosts):
+        return "forbidden host"
+    origin = _header_ci(headers, "Origin")
+    if origin is not None and origin.strip().lower() not in (f"http://{host}", f"https://{host}"):
+        return "forbidden origin"
+    site = _header_ci(headers, "Sec-Fetch-Site")
+    if site is not None and site.strip().lower() not in ("same-origin", "none"):
+        return "forbidden cross-site request"
+    return None
+
+
+def _extract_control_token(headers: Mapping[str, str]) -> str | None:
+    """Extract bearer token from Authorization or X-ProxyLens-Token header."""
+    auth = (_header_ci(headers, "Authorization") or "").strip()
+    if auth.lower().startswith("bearer "):
+        tok = auth[7:].strip()
+        if tok:
+            return tok
+    alt = (_header_ci(headers, "X-ProxyLens-Token") or "").strip()
+    return alt or None
+
+
 class ProxyDaemonApp:
     """Hosts mitmproxy DumpMaster and an aiohttp control API on the same asyncio event loop."""
 
@@ -81,12 +147,18 @@ class ProxyDaemonApp:
         proxy_port: int = DEFAULT_PROXY_PORT,
         control_host: str = DEFAULT_CONTROL_HOST,
         control_port: int = DEFAULT_CONTROL_PORT,
+        control_token: str | None = None,
     ) -> None:
         self.paths = paths.ensure()
         self.proxy_host = proxy_host
         self.proxy_port = proxy_port
         self.control_host = control_host
         self.control_port = control_port
+        self.control_token: str = (
+            control_token
+            or os.environ.get("CHARLES_MCP_CONTROL_TOKEN")
+            or secrets.token_urlsafe(32)
+        )
 
         self.ca = CAManager(self.paths)
         self.ca.ensure_ca()
@@ -99,7 +171,34 @@ class ProxyDaemonApp:
         self._shutdown_event = asyncio.Event()
 
     def _build_control_app(self) -> web.Application:
-        app = web.Application()
+        extra_hosts = frozenset(
+            h.strip().lower()
+            for h in os.environ.get("CHARLES_MCP_CONTROL_ALLOWED_HOSTS", "").split(",")
+            if h.strip()
+        )
+        auth_reads = os.environ.get("CHARLES_MCP_CONTROL_AUTH_READS", "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+        )
+
+        @web.middleware
+        async def local_guard(request: web.Request, handler: Any) -> web.StreamResponse:
+            why = control_request_refusal(request.headers, extra_hosts)
+            if why:
+                return web.json_response({"error": why}, status=403)
+            needs_auth = (
+                request.method not in ("GET", "HEAD", "OPTIONS")
+                or request.path == "/breakpoints/pending"
+                or (auth_reads and request.path not in ("/", "/ui", "/health"))
+            )
+            if needs_auth:
+                provided = _extract_control_token(request.headers)
+                if not provided or not hmac.compare_digest(provided, self.control_token):
+                    return web.json_response({"error": "unauthorized"}, status=401)
+            return await handler(request)
+
+        app = web.Application(middlewares=[local_guard])
         app.router.add_get("/", self._handle_dashboard)
         app.router.add_get("/ui", self._handle_dashboard)
         app.router.add_get("/api/flows", self._handle_api_flows)
@@ -168,8 +267,27 @@ class ProxyDaemonApp:
         return web.json_response({"reloaded": True, "ssl_mode": state["ssl_proxying"]["mode"]})
 
     async def _handle_update_rules(self, req: web.Request) -> web.Response:
-        payload = await req.json()
-        state = self.rules.import_profile(payload, replace=True)
+        if req.content_type != "application/json":
+            return web.json_response({"error": "Content-Type must be application/json"}, status=415)
+        try:
+            payload = await req.json()
+        except Exception:
+            return web.json_response({"error": "Invalid JSON body"}, status=400)
+        if not isinstance(payload, dict):
+            return web.json_response({"error": "JSON object body required"}, status=400)
+        if payload.get("script_hooks"):
+            return web.json_response(
+                {
+                    "error": (
+                        "script_hooks cannot be modified over HTTP; "
+                        "edit rules.json locally and call /rules/reload"
+                    )
+                },
+                status=403,
+            )
+        sanitized = dict(payload)
+        sanitized["script_hooks"] = list(self.rules.state.get("script_hooks", []))
+        state = self.rules.import_profile(sanitized, replace=True)
         self._apply_live_master_options(state)
         return web.json_response({"updated": True})
 
@@ -177,6 +295,8 @@ class ProxyDaemonApp:
         return web.json_response({"pending": self.breakpoints.list_pending()})
 
     async def _handle_bp_resolve(self, req: web.Request) -> web.Response:
+        if req.content_type != "application/json":
+            return web.json_response({"error": "Content-Type must be application/json"}, status=415)
         payload = await req.json()
         if payload.get("resolve_all"):
             res = self.breakpoints.resolve_all(payload.get("action", "resume"))
@@ -188,6 +308,8 @@ class ProxyDaemonApp:
             return web.json_response({"error": str(exc)}, status=404)
 
     async def _handle_session_switch(self, req: web.Request) -> web.Response:
+        if req.content_type != "application/json":
+            return web.json_response({"error": "Content-Type must be application/json"}, status=415)
         payload = await req.json()
         res = self.store.switch_session(payload["session_dir"])
         return web.json_response(res)
@@ -225,7 +347,7 @@ class ProxyDaemonApp:
                                 pass
 
     def _write_state_file(self) -> None:
-        self.paths.state_file.write_text(
+        payload = (
             json.dumps(
                 {
                     "pid": os.getpid(),
@@ -233,14 +355,28 @@ class ProxyDaemonApp:
                     "proxy_port": self.proxy_port,
                     "control_host": self.control_host,
                     "control_port": self.control_port,
+                    "control_token": self.control_token,
                     "data_dir": str(self.paths.data_dir),
                     "started_at": self.started_at,
                 },
                 indent=2,
             )
-            + "\n",
-            encoding="utf-8",
+            + "\n"
         )
+        fd = os.open(self.paths.state_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(payload)
+        except Exception:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            raise
+        try:
+            os.chmod(self.paths.state_file, 0o600)
+        except OSError:
+            pass
 
     def _clear_state_file(self) -> None:
         try:
@@ -275,9 +411,14 @@ class ProxyDaemonApp:
         ctrl_app = self._build_control_app()
         runner = web.AppRunner(ctrl_app)
         await runner.setup()
-        site = web.TCPSite(runner, self.control_host, self.control_port)
-        await site.start()
         self._write_state_file()
+        site = web.TCPSite(runner, self.control_host, self.control_port)
+        try:
+            await site.start()
+        except Exception:
+            self._clear_state_file()
+            await runner.cleanup()
+            raise
 
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGINT, signal.SIGTERM):
@@ -323,6 +464,13 @@ class DaemonClient:
         port = st.get("control_port", DEFAULT_CONTROL_PORT)
         return f"http://{host}:{port}"
 
+    def _auth_headers(self, state: dict[str, Any] | None = None) -> dict[str, str]:
+        st = state or self.read_state() or {}
+        token = st.get("control_token") or os.environ.get("CHARLES_MCP_CONTROL_TOKEN")
+        if token:
+            return {"Authorization": f"Bearer {token}"}
+        return {}
+
     def status(self) -> dict[str, Any]:
         st = self.read_state()
         if not st:
@@ -333,7 +481,11 @@ class DaemonClient:
                 "default_proxy_port": DEFAULT_PROXY_PORT,
             }
         try:
-            r = httpx.get(f"{self._control_url(st)}/health", timeout=1.5)
+            r = httpx.get(
+                f"{self._control_url(st)}/health",
+                headers=self._auth_headers(st),
+                timeout=1.5,
+            )
             if r.status_code == 200:
                 return r.json()
         except Exception:
@@ -404,7 +556,11 @@ class DaemonClient:
             return {"stopped": True, "was_running": False}
         pid = st.get("pid")
         try:
-            httpx.post(f"{self._control_url(st)}/shutdown", timeout=2.0)
+            httpx.post(
+                f"{self._control_url(st)}/shutdown",
+                headers=self._auth_headers(st),
+                timeout=2.0,
+            )
         except Exception:
             pass
 
@@ -438,7 +594,11 @@ class DaemonClient:
         if not st:
             return False
         try:
-            r = httpx.post(f"{self._control_url(st)}/rules/reload", timeout=2.0)
+            r = httpx.post(
+                f"{self._control_url(st)}/rules/reload",
+                headers=self._auth_headers(st),
+                timeout=2.0,
+            )
             return r.status_code == 200
         except Exception:
             return False
@@ -451,6 +611,7 @@ class DaemonClient:
             r = httpx.post(
                 f"{self._control_url(st)}/session/switch",
                 json={"session_dir": session_dir},
+                headers=self._auth_headers(st),
                 timeout=2.0,
             )
             return r.status_code == 200
@@ -462,7 +623,11 @@ class DaemonClient:
         if not st:
             return []
         try:
-            r = httpx.get(f"{self._control_url(st)}/breakpoints/pending", timeout=2.0)
+            r = httpx.get(
+                f"{self._control_url(st)}/breakpoints/pending",
+                headers=self._auth_headers(st),
+                timeout=2.0,
+            )
             if r.status_code == 200:
                 return r.json().get("pending", [])
         except Exception:
@@ -473,7 +638,12 @@ class DaemonClient:
         st = self.read_state()
         if not st:
             raise RuntimeError("Proxy daemon is not running")
-        r = httpx.post(f"{self._control_url(st)}/breakpoints/resolve", json=payload, timeout=5.0)
+        r = httpx.post(
+            f"{self._control_url(st)}/breakpoints/resolve",
+            json=payload,
+            headers=self._auth_headers(st),
+            timeout=5.0,
+        )
         if r.status_code >= 400:
             raise RuntimeError(r.text)
         return r.json()

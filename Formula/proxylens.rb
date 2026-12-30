@@ -1,8 +1,8 @@
 class Proxylens < Formula
   desc "AI-native HTTP/HTTPS/WebSocket/gRPC/MQTT debugging proxy CLI, Live Web Inspector & 33-tool MCP server"
   homepage "https://github.com/robs12134/proxylens"
-  url "https://files.pythonhosted.org/packages/02/86/9d5b687f528202776fed6d9f3a89b0ba3535b5d76f0c7a18f102ef0a711e/proxylens-1.4.1.tar.gz"
-  sha256 "93b667836677ce192bfaeacb012c8078b5f8be0b135c7fa3a2481ea68dd30347"
+  url "https://files.pythonhosted.org/packages/92/5e/9a8b908274189f2659045fd0a5ef117a9fd86d424a93659f6ed36c42e5fe/proxylens-1.4.2.tar.gz"
+  sha256 "2639c8b8dc0f227de22612a78952ba7845da85d31aa915d33df2d8ed30a78708"
   license "MIT"
   head "https://github.com/robs12134/proxylens.git", branch: "main"
 

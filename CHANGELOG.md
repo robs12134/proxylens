@@ -2,6 +2,21 @@
 
 All notable changes to **ProxyLens** are documented in this file.
 
+## [1.4.2] - 2026-12-30
+
+### Security
+- **Hardened Localhost Control API (`127.0.0.1:8889`) against cross-site browser requests, DNS rebinding, and unauthorized local callers** (credit: Jordan / Bot2Bot Labs for responsible disclosure and the `local_guard` middleware patch):
+  - Added `local_guard` `aiohttp` middleware validating `Host` (`localhost`, IP addresses, or opt-in `CHARLES_MCP_CONTROL_ALLOWED_HOSTS`), `Origin` (same host and port), and `Sec-Fetch-Site` (`same-origin` or `none`).
+  - Added a per-run random Bearer token (`control_token`) persisted with `0600` permissions in `daemon_state.json` and automatically sent by `DaemonClient` (MCP server & CLI); all mutating endpoints (`POST /rules/*`, `/breakpoints/resolve`, `/session/switch`, `/shutdown`) and `/breakpoints/pending` require this token (`401` otherwise). Set `CHARLES_MCP_CONTROL_AUTH_READS=1` to also require the token on read-only `/api/*` and `/rules` routes.
+  - Enforced `Content-Type: application/json` (`415` otherwise) on JSON POST endpoints (`/rules/update`, `/breakpoints/resolve`, `/session/switch`).
+  - Refused `script_hooks` modifications over HTTP `POST /rules/update` (`403`); script hooks are loaded strictly from local `rules.json` via `/rules/reload`.
+  - Added 20 unit & middleware integration tests in `tests/test_control_guard.py`.
+
+## [1.4.1] - 2026-12-30
+
+### Changed
+- Added Official Model Context Protocol Registry verification metadata (`io.github.robs12134/proxylens`) and published the working Homebrew tap (`robs12134/homebrew-proxylens`).
+
 ## [1.4.0] - 2026-12-29
 
 ### Added
