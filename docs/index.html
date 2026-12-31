@@ -7,7 +7,7 @@
   <meta name="description" content="ProxyLens is an MIT-licensed local debugging proxy, standalone CLI, Live Web Inspector, and 33-tool MCP server with default-on secret redaction for HTTP/HTTPS, WebSocket, gRPC, MQTT, and DNS." />
   <meta name="keywords" content="ProxyLens, Charles Proxy alternative, Proxyman alternative, MCP server, Model Context Protocol, mitmproxy, iOS debugging proxy, Android ADB proxy, HTTPS interceptor, API mocking, secret redaction, Claude Code MCP" />
   <meta name="author" content="Robin Singh" />
-  <meta name="theme-color" content="#F6F7F9" />
+  <meta name="theme-color" content="#07090F" />
   <link rel="canonical" href="https://robs12134.github.io/proxylens/" />
 
   <meta property="og:type" content="website" />
@@ -25,11 +25,11 @@
   <meta name="twitter:description" content="Let your coding agent inspect HTTPS traffic, mock endpoints, throttle 3G, and redact tokens locally. 33 MCP tools + CLI + Web Inspector." />
   <meta name="twitter:image" content="https://robs12134.github.io/proxylens/og-image.png" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%230D1117'/%3E%3Crect x='5' y='5' width='24' height='24' rx='5' fill='none' stroke='%23FFFFFF' stroke-width='2.2'/%3E%3Ccircle cx='17' cy='17' r='5.5' fill='none' stroke='%2358A6FF' stroke-width='2.2'/%3E%3Ccircle cx='17' cy='17' r='2' fill='%23FFFFFF'/%3E%3Cline x1='21' y1='21' x2='26' y2='26' stroke='%2358A6FF' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%230B1220'/%3E%3Crect x='5' y='5' width='24' height='24' rx='5' fill='none' stroke='%23E6EDF3' stroke-width='2.2'/%3E%3Ccircle cx='17' cy='17' r='5.5' fill='none' stroke='%233B82F6' stroke-width='2.2'/%3E%3Ccircle cx='17' cy='17' r='2' fill='%23FFFFFF'/%3E%3Cline x1='21' y1='21' x2='26' y2='26' stroke='%233B82F6' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script type="application/ld+json">
   {
@@ -59,29 +59,34 @@
 
   <style>
     :root {
-      --bg: #F6F7F9;
-      --surface: #FFFFFF;
-      --surface-tint: #EEF1F6;
-      --ink: #0D1117;
-      --ink-muted: #4B5563;
-      --border: #D8DFE9;
-      --accent: #0B5FFF;
-      --accent-hover: #004AD9;
-      --code-bg: #0D1117;
-      --code-ink: #E6EDF3;
-      --code-muted: #8B949E;
-      --ok: #0F766E;
+      color-scheme: dark;
+      --bg: #07090F;
+      --bg-elevated: #0D111C;
+      --surface: #111726;
+      --surface-hover: #172033;
+      --ink: #F1F5F9;
+      --ink-muted: #94A3B8;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --accent: #3B82F6;
+      --accent-bright: #60A5FA;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #34D399;
+      --warn: #FBBF24;
+      --err: #FB7185;
+      --purple: #A78BFA;
 
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
       /* Strict 3-size body scale (hero H1 and brand wordmark exempt) */
-      --text-h2: clamp(1.625rem, 2.5vw, 2.125rem);
+      --text-h2: clamp(1.75rem, 2.8vw, 2.35rem);
       --text-body: 1rem;
       --text-sm: 0.875rem;
 
-      --radius: 12px;
-      --container: 1120px;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --container: 1200px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -117,9 +122,13 @@
       color: inherit;
     }
 
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
     :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
       border-radius: 4px;
     }
 
@@ -127,9 +136,9 @@
       position: absolute;
       inset-block-start: -100px;
       inset-inline-start: 1rem;
-      z-index: 100;
-      padding: 0.625rem 1rem;
-      background: var(--ink);
+      z-index: 120;
+      padding: 0.65rem 1rem;
+      background: var(--accent);
       color: #FFFFFF;
       text-decoration: none;
       font-size: var(--text-sm);
@@ -140,20 +149,46 @@
       inset-block-start: 1rem;
     }
 
-    /* Header & Responsive Navbar (Modern Web Guidance) */
+    /* Scroll Progress Indicator (Modern Web Guidance) */
+    .scroll-progress {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      block-size: 2px;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright), #38BDF8);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        @keyframes grow-progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        .scroll-progress {
+          animation: grow-progress auto linear;
+          animation-timeline: scroll(root);
+        }
+      }
+    }
+
+    /* Sticky Responsive Navbar (Modern Web Guidance) */
     .site-header {
       position: sticky;
       inset-block-start: 0;
-      z-index: 40;
-      background: rgba(246, 247, 249, 0.92);
-      backdrop-filter: blur(10px);
+      z-index: 50;
+      background: transparent;
       border-block-end: 1px solid transparent;
-      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease), backdrop-filter 200ms var(--ease);
     }
 
     .site-header.is-scrolled {
+      background: rgba(7, 9, 15, 0.86);
+      backdrop-filter: blur(14px);
       border-block-end-color: var(--border);
-      background: rgba(255, 255, 255, 0.96);
     }
 
     .site-header.is-measuring * {
@@ -163,7 +198,7 @@
     .header-inner {
       max-inline-size: var(--container);
       margin-inline: auto;
-      padding: 0.9rem 1.5rem;
+      padding: 0.95rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -187,7 +222,7 @@
     }
 
     .site-logo .accent {
-      color: var(--accent);
+      color: var(--accent-bright);
     }
 
     .site-nav {
@@ -200,11 +235,11 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.5rem 0.85rem;
+      padding: 0.5rem 0.9rem;
       background: var(--surface);
       color: var(--ink);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       font-family: inherit;
       font-size: var(--text-sm);
       font-weight: 600;
@@ -215,10 +250,10 @@
       list-style: none;
       margin: 0;
       padding: 0.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 14px 34px rgba(13, 17, 23, 0.12);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
       position: fixed;
       inset: auto;
       inset-block-start: 4.5rem;
@@ -251,7 +286,7 @@
 
     .site-menu a:hover {
       color: var(--ink);
-      background: var(--surface-tint);
+      background: rgba(148, 163, 184, 0.1);
     }
 
     .site-menu a.nav-repo {
@@ -267,7 +302,7 @@
       position: static;
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.2rem;
       inline-size: auto;
       max-inline-size: none;
       block-size: auto;
@@ -284,39 +319,56 @@
       display: none;
     }
 
-    /* Hero: Centered Monumental Headline + Wide Interactive Product Stage */
-    .hero {
-      padding-block: clamp(3rem, 6vw, 4.75rem) clamp(3.5rem, 7vw, 5.5rem);
+    /* Full-bleed Obsidian Telemetry Hero bleeding to y = 0 */
+    .hero-wrap {
+      position: relative;
+      margin-block-start: -4.25rem;
+      padding-block-start: calc(4.25rem + clamp(2.5rem, 5vw, 4.25rem));
+      padding-block-end: clamp(3.5rem, 6vw, 5.5rem);
       padding-inline: 1.5rem;
-      background-image: radial-gradient(#D5DCE6 1px, transparent 1px);
-      background-size: 26px 26px;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.22), transparent 65%),
+        radial-gradient(ellipse 45% 35% at 85% 20%, rgba(14, 165, 233, 0.1), transparent 60%),
+        linear-gradient(180deg, #07090F 0%, #0A0E18 100%);
       border-block-end: 1px solid var(--border);
     }
 
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, transparent 72%);
+    }
+
     .hero-inner {
+      position: relative;
       max-inline-size: var(--container);
       margin-inline: auto;
       text-align: center;
     }
 
-    .hero h1 {
+    .hero-inner h1 {
       margin: 0 auto;
       max-inline-size: 16ch;
-      font-size: clamp(2.65rem, 6vw, 4.85rem);
+      font-size: clamp(2.75rem, 6.2vw, 5.15rem);
       font-weight: 800;
-      line-height: 0.98;
+      line-height: 0.96;
       letter-spacing: -0.04em;
       color: var(--ink);
     }
 
     .hero-sub {
       margin: 1.35rem auto 0;
-      max-inline-size: 52ch;
+      max-inline-size: 56ch;
       font-size: var(--text-body);
       color: var(--ink-muted);
     }
 
-    .hero-action {
+    .hero-cta-row {
       margin-block-start: 1.75rem;
       display: flex;
       justify-content: center;
@@ -326,41 +378,379 @@
       display: inline-flex;
       align-items: center;
       gap: 0.55rem;
-      padding: 0.8rem 1.45rem;
+      padding: 0.85rem 1.55rem;
       background: var(--accent);
       color: #FFFFFF;
       text-decoration: none;
       font-size: var(--text-body);
       font-weight: 600;
+      border: 0;
       border-radius: 9px;
-      border: 1px solid transparent;
       cursor: pointer;
-      transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), 0 12px 32px rgba(59, 130, 246, 0.32);
+      transition: background-color 160ms var(--ease), transform 160ms var(--ease), box-shadow 160ms var(--ease);
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      background: #2563EB;
       transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.5), 0 16px 38px rgba(59, 130, 246, 0.42);
     }
 
-    /* Interactive Showcase Stage */
-    .stage {
-      margin-block-start: clamp(2.25rem, 4.5vw, 3.25rem);
+    /* Interactive Hero Workbench Simulator */
+    .workbench {
+      margin-block-start: clamp(2.5rem, 4.5vw, 3.5rem);
       text-align: left;
+      background: #0B0F19;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow:
+        0 32px 90px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
     }
 
+    .wb-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 0.75rem 1.15rem;
+      background: #0F1524;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .wb-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .wb-dots {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .wb-dots i {
+      display: block;
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    .wb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .wb-search {
+      inline-size: 210px;
+      max-inline-size: 100%;
+      padding: 0.42rem 0.75rem;
+      background: #070A12;
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .wb-search::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .toggle-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-control input[type="checkbox"] {
+      accent-color: var(--accent);
+      inline-size: 1rem;
+      block-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Scenario Segmented Bar */
+    .wb-scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1.15rem;
+      background: rgba(59, 130, 246, 0.06);
+      border-block-end: 1px solid var(--border);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #070A12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      padding: 0.38rem 0.75rem;
+      background: transparent;
+      color: var(--ink-muted);
+      border: 0;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .segmented button:hover {
+      color: var(--ink);
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .wb-agent-call {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--accent-bright);
+      overflow-wrap: anywhere;
+    }
+
+    /* Workbench Main Split */
+    .wb-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+      min-block-size: 400px;
+    }
+
+    .wb-flows {
+      border-inline-end: 1px solid var(--border);
+      overflow-x: auto;
+      min-inline-size: 0;
+    }
+
+    .flow-list {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .flow-list th {
+      text-align: left;
+      padding: 0.6rem 0.85rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      border-block-end: 1px solid var(--border);
+      background: #0D1320;
+      white-space: nowrap;
+    }
+
+    .flow-list tr.flow-row {
+      cursor: pointer;
+      border-block-end: 1px solid rgba(148, 163, 184, 0.08);
+      transition: background-color 140ms var(--ease);
+    }
+
+    .flow-list tr.flow-row:hover {
+      background: rgba(148, 163, 184, 0.06);
+    }
+
+    .flow-list tr.flow-row[aria-selected="true"] {
+      background: rgba(59, 130, 246, 0.16);
+    }
+
+    .flow-list td {
+      padding: 0.65rem 0.7rem;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .flow-path {
+      color: var(--ink);
+      max-inline-size: 215px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .st-ok { color: var(--ok); font-weight: 600; }
+    .st-warn { color: var(--warn); font-weight: 600; }
+    .st-err { color: var(--err); font-weight: 600; }
+    .st-proto { color: var(--purple); font-weight: 600; }
+    .st-muted { color: var(--ink-muted); }
+
+    .wb-inspector {
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      background: #080C15;
+    }
+
+    .wb-inspector-head {
+      padding: 0.7rem 1rem;
+      border-block-end: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .wb-inspector-url {
+      color: var(--accent-bright);
+      overflow-wrap: anywhere;
+    }
+
+    .wb-subtabs {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.45rem 1rem 0;
+      border-block-end: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .wb-subtabs button {
+      padding: 0.45rem 0.75rem 0.55rem;
+      background: transparent;
+      border: 0;
+      border-block-end: 2px solid transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .wb-subtabs button:hover {
+      color: var(--ink);
+    }
+
+    .wb-subtabs button[aria-selected="true"] {
+      color: var(--ink);
+      border-block-end-color: var(--accent-bright);
+    }
+
+    .wb-code {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      flex: 1;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+      color: #E2E8F0;
+      white-space: pre;
+      max-block-size: 340px;
+    }
+
+    .tok-redact {
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .tok-exposed {
+      color: #FB7185;
+      background: rgba(244, 63, 94, 0.15);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    /* Sections & Pacing */
+    .section {
+      padding-block: clamp(4rem, 7vw, 6rem);
+      padding-inline: 1.5rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .section.tinted {
+      background: var(--bg-elevated);
+    }
+
+    .section-inner {
+      max-inline-size: var(--container);
+      margin-inline: auto;
+      min-inline-size: 0;
+    }
+
+    .section-head {
+      max-inline-size: 64ch;
+      margin-block-end: 2.25rem;
+    }
+
+    h2 {
+      margin: 0 0 0.7rem;
+      font-size: var(--text-h2);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    /* Scroll-driven subtle entry animation (Modern Web Guidance) */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        @keyframes section-reveal {
+          from {
+            opacity: 0.25;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .reveal {
+          animation: section-reveal auto linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 28%;
+        }
+      }
+    }
+
+    /* Tabs (Modern Web Guidance focusgroup + hidden="until-found") */
     .tablist {
       display: flex;
       gap: 0.25rem;
-      overflow-x: auto;
       border-block-end: 1px solid var(--border);
+      overflow-x: auto;
       scrollbar-width: none;
     }
     .tablist::-webkit-scrollbar {
       display: none;
     }
 
-    .tablist [role="tab"],
     .tablist button {
       position: relative;
       flex: none;
@@ -381,15 +771,15 @@
     }
 
     .tablist button[aria-selected="true"] {
-      color: var(--accent);
+      color: var(--accent-bright);
     }
 
     .tablist button[aria-selected="true"]::after {
       content: "";
       position: absolute;
       inset-block-end: 0;
-      inset-inline: 0.4rem;
-      border-block-end: 2.5px solid var(--accent);
+      inset-inline: 0.35rem;
+      border-block-end: 2px solid var(--accent-bright);
     }
 
     .panels-stack {
@@ -403,173 +793,301 @@
       min-inline-size: 0;
     }
 
-    /* Keep padding/borders on inner wrapper per hidden="until-found" guidance */
-    .panel-frame {
+    .shot-frame {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius);
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(13, 17, 23, 0.1);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
     }
 
-    .panel-caption {
-      padding: 0.9rem 1.25rem;
+    .shot-caption {
+      padding: 0.95rem 1.25rem;
       border-block-start: 1px solid var(--border);
       font-size: var(--text-sm);
       color: var(--ink-muted);
-      background: var(--surface);
+      background: #0B101B;
     }
 
-    /* Sections */
-    .section {
-      padding-block: clamp(3.5rem, 6.5vw, 5.25rem);
-      padding-inline: 1.5rem;
-      border-block-end: 1px solid var(--border);
+    /* Interactive 33 MCP Tools Explorer */
+    .tools-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-block-end: 1.5rem;
     }
 
-    .section.alt {
-      background: var(--surface);
-    }
-
-    .section-inner {
-      max-inline-size: var(--container);
-      margin-inline: auto;
-    }
-
-    .section-head {
-      max-inline-size: 62ch;
-      margin-block-end: 2.25rem;
-    }
-
-    h2 {
-      margin: 0 0 0.65rem;
-      font-size: var(--text-h2);
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
+    .tools-search {
+      inline-size: min(100%, 320px);
+      padding: 0.55rem 0.9rem;
+      background: #070A12;
       color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
     }
 
-    .section-head p {
-      margin: 0;
-      font-size: var(--text-body);
-      color: var(--ink-muted);
+    .tools-explorer {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+      gap: 1.5rem;
+      align-items: start;
     }
 
-    /* Asymmetric Editorial Capabilities Grid (clean hairlines, no nested card cages) */
-    .cap-grid {
+    .tools-explorer > * {
+      min-inline-size: 0;
+    }
+
+    .tool-list {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       border-block-start: 1px solid var(--border);
       border-inline-start: 1px solid var(--border);
+      background: #0B0F19;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .tool-row {
+      text-align: left;
+      padding: 0.72rem 0.85rem;
+      background: transparent;
+      color: inherit;
+      border: 0;
+      border-block-end: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      min-inline-size: 0;
+      transition: background-color 140ms var(--ease);
+    }
+
+    .tool-row:hover {
       background: var(--surface);
     }
 
-    .cap-item {
-      min-inline-size: 0;
-      padding: 1.65rem 1.5rem;
-      border-block-end: 1px solid var(--border);
-      border-inline-end: 1px solid var(--border);
+    .tool-row[aria-selected="true"] {
+      background: rgba(59, 130, 246, 0.16);
     }
 
-    .cap-item h3 {
+    .tool-row-name {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--accent-bright);
+      overflow-wrap: anywhere;
+    }
+
+    .tool-row-cat {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .tool-detail {
+      position: sticky;
+      inset-block-start: 5.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .tool-detail h3 {
       margin: 0 0 0.5rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--accent-bright);
+      overflow-wrap: anywhere;
+    }
+
+    .tool-detail p {
+      margin: 0 0 1.25rem;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    .tool-prompt-label {
+      display: block;
+      margin-block-end: 0.45rem;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Interactive Filesystem Store Explorer + Protocol Matrix */
+    .fs-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .fs-grid > * {
+      min-inline-size: 0;
+    }
+
+    .fs-tree {
+      background: #0B0F19;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .fs-dir {
+      color: var(--ink-muted);
+      padding: 0.25rem 0.5rem;
+      overflow-wrap: anywhere;
+    }
+
+    .fs-file {
+      display: block;
+      inline-size: 100%;
+      text-align: left;
+      padding: 0.45rem 0.75rem 0.45rem 1.75rem;
+      background: transparent;
+      color: var(--ink);
+      border: 0;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .fs-file:hover {
+      background: var(--surface);
+    }
+
+    .fs-file[aria-selected="true"] {
+      background: rgba(59, 130, 246, 0.18);
+      color: var(--accent-bright);
+    }
+
+    .proto-grid {
+      margin-block-start: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-block-start: 1px solid var(--border);
+      border-inline-start: 1px solid var(--border);
+    }
+
+    .proto-cell {
+      padding: 1.15rem 1.25rem;
+      border-block-end: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      min-inline-size: 0;
+    }
+
+    .proto-cell h3 {
+      margin: 0 0 0.25rem;
       font-size: var(--text-body);
       font-weight: 700;
       color: var(--ink);
     }
 
-    .cap-item p {
+    .proto-cell p {
       margin: 0;
-      font-size: var(--text-body);
-      color: var(--ink-muted);
-      max-inline-size: 42ch;
-    }
-
-    .cap-code {
-      display: block;
-      max-inline-size: 100%;
-      margin-block-start: 0.75rem;
-      font-family: var(--font-mono);
       font-size: var(--text-sm);
-      color: var(--accent);
-      font-weight: 500;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    /* Quickstart Install Switcher */
-    .install-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-      gap: 2.5rem;
-      align-items: start;
-    }
-
-    .install-layout > *,
-    .security-grid > * {
-      min-inline-size: 0;
-    }
-
-    .install-list {
-      margin: 1rem 0 0;
-      padding-inline-start: 1.25rem;
       color: var(--ink-muted);
-      font-size: var(--text-body);
-      max-inline-size: 55ch;
     }
 
-    .install-list li + li {
-      margin-block-start: 0.5rem;
-    }
-
+    /* Code Shell */
     .code-shell {
-      background: var(--code-bg);
-      color: var(--code-ink);
-      border-radius: var(--radius);
-      border: 1px solid #242C37;
+      background: #060910;
+      color: var(--ink);
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
       overflow: hidden;
+      min-inline-size: 0;
     }
 
     .code-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem;
       padding: 0.65rem 1rem;
-      background: #161B22;
-      border-block-end: 1px solid #242C37;
+      background: #0E1422;
+      border-block-end: 1px solid var(--border);
       font-family: var(--font-mono);
       font-size: var(--text-sm);
-      color: var(--code-muted);
+      color: var(--ink-muted);
     }
 
     .copy-btn {
-      padding: 0.35rem 0.7rem;
-      background: #21262D;
-      color: #E6EDF3;
-      border: 1px solid #30363D;
+      padding: 0.32rem 0.7rem;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
       border-radius: 6px;
       font-family: var(--font-sans);
       font-size: var(--text-sm);
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+      flex-shrink: 0;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
     }
 
     .copy-btn:hover {
-      background: #30363D;
-      border-color: #58A6FF;
+      background: var(--surface-hover);
+      border-color: var(--accent-bright);
     }
 
     pre.code-block {
       margin: 0;
-      padding: 1.25rem 1.35rem;
+      padding: 1.15rem 1.25rem;
       overflow-x: auto;
       font-family: var(--font-mono);
       font-size: var(--text-sm);
       line-height: 1.6;
-      color: var(--code-ink);
+      color: #E2E8F0;
+    }
+
+    pre.code-block.wrap {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Quickstart Install */
+    .install-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .install-layout > * {
+      min-inline-size: 0;
+    }
+
+    .install-list {
+      margin: 1.15rem 0 0;
+      padding-inline-start: 1.25rem;
+      color: var(--ink-muted);
+      font-size: var(--text-body);
+      max-inline-size: 56ch;
+    }
+
+    .install-list li + li {
+      margin-block-start: 0.55rem;
+    }
+
+    .install-list code,
+    .sec-list code,
+    .faq-body code {
+      color: var(--ink);
+      background: rgba(148, 163, 184, 0.14);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: var(--text-sm);
     }
 
     /* Responsive Comparison Table (Modern Web Guidance) */
@@ -577,8 +1095,8 @@
       overflow: auto;
       max-inline-size: 100%;
       container-type: inline-size;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: #0B0F19;
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius);
     }
 
@@ -602,47 +1120,30 @@
       clip-path: inset(50%);
     }
 
-    table.cmp thead {
-      position: sticky;
-      inset-block-start: 0;
-      z-index: 1;
-    }
-
     table.cmp thead th {
-      padding: 0.9rem 1rem;
-      background: var(--surface-tint);
+      padding: 0.95rem 1.05rem;
+      background: var(--surface);
       color: var(--ink);
       font-weight: 700;
-      border-block-end: 1px solid var(--border);
+      border-block-end: 1px solid var(--border-strong);
       white-space: nowrap;
     }
 
     table.cmp thead th.col-pl {
-      color: var(--accent);
-    }
-
-    table.cmp tbody th,
-    table.cmp tbody td {
-      padding: 0.85rem 1rem;
-      border-block-end: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    table.cmp tbody tr:last-child th,
-    table.cmp tbody tr:last-child td {
-      border-block-end: 0;
+      color: var(--accent-bright);
     }
 
     table.cmp tbody th {
-      position: sticky;
-      inset-inline-start: 0;
-      background: var(--surface);
+      padding: 0.9rem 1.05rem;
       font-weight: 600;
       color: var(--ink);
+      border-block-end: 1px solid var(--border);
     }
 
     table.cmp tbody td {
+      padding: 0.9rem 1.05rem;
       color: var(--ink-muted);
+      border-block-end: 1px solid var(--border);
     }
 
     table.cmp tbody td.col-pl {
@@ -650,9 +1151,21 @@
       font-weight: 600;
     }
 
-    @container (width < 660px) {
+    table.cmp tbody tr:last-child th,
+    table.cmp tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    @container (width < 680px) {
+      table.cmp thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
       table.cmp,
-      table.cmp thead,
       table.cmp tbody,
       table.cmp tr,
       table.cmp th,
@@ -660,39 +1173,42 @@
         display: block;
       }
 
-      table.cmp thead {
-        display: none;
+      table.cmp tbody tr {
+        padding-block: 0.65rem;
+        border-block-end: 1px solid var(--border);
       }
 
-      table.cmp tbody tr {
-        border-block-end: 1px solid var(--border);
-        padding-block: 0.75rem;
+      table.cmp tbody tr:last-child {
+        border-block-end: 0;
       }
 
       table.cmp tbody th {
-        position: static;
-        padding: 0.5rem 1rem 0.35rem;
+        padding: 0.45rem 1rem 0.35rem;
         border: 0;
         font-size: var(--text-body);
       }
 
       table.cmp tbody td {
-        padding: 0.35rem 1rem;
+        padding: 0.3rem 1rem;
         border: 0;
       }
 
-      table.cmp tbody td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 600; color: var(--accent); }
+      table.cmp tbody td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 600; color: var(--accent-bright); }
       table.cmp tbody td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 600; color: var(--ink); }
       table.cmp tbody td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 600; color: var(--ink); }
       table.cmp tbody td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 600; color: var(--ink); }
     }
 
-    /* Security Split */
-    .security-grid {
+    /* Security + Native Animated FAQ Accordion (Modern Web Guidance) */
+    .split-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 2.5rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 3rem;
       align-items: start;
+    }
+
+    .split-grid > * {
+      min-inline-size: 0;
     }
 
     .sec-list {
@@ -702,7 +1218,7 @@
     }
 
     .sec-list li {
-      padding-block: 1rem;
+      padding-block: 1.05rem;
       border-block-start: 1px solid var(--border);
     }
 
@@ -721,16 +1237,81 @@
       margin: 0;
       font-size: var(--text-body);
       color: var(--ink-muted);
-      max-inline-size: 56ch;
+      max-inline-size: 58ch;
+    }
+
+    /* Native Details Accordion with ::details-content animation */
+    .faq-list details {
+      border-block-start: 1px solid var(--border);
+    }
+
+    .faq-list details:last-child {
+      border-block-end: 1px solid var(--border);
+    }
+
+    .faq-list summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 1.1rem 0.25rem;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .faq-list summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-list summary::before {
+      content: "";
+      inline-size: 0.65rem;
+      block-size: 0.65rem;
+      flex-shrink: 0;
+      border-inline-end: 2px solid var(--accent-bright);
+      border-block-end: 2px solid var(--accent-bright);
+      transform: rotate(-45deg);
+      transition: transform 180ms var(--ease);
+    }
+
+    .faq-list details[open] > summary::before {
+      transform: rotate(45deg);
+    }
+
+    .faq-list details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    .faq-list details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-list details::details-content {
+        transition: block-size 240ms var(--ease), content-visibility 240ms var(--ease) allow-discrete;
+      }
+    }
+
+    .faq-body {
+      padding: 0 0 1.15rem 1.35rem;
+      color: var(--ink-muted);
+      font-size: var(--text-body);
+      max-inline-size: 62ch;
+    }
+
+    .faq-body p {
+      margin: 0;
     }
 
     /* Footer */
     footer {
-      padding-block: 2.5rem;
+      padding-block: 2.75rem;
       padding-inline: 1.5rem;
       background: var(--bg);
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
     }
 
     .footer-inner {
@@ -740,7 +1321,9 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 1.25rem;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
     }
 
     .footer-links {
@@ -752,26 +1335,43 @@
     .footer-links a {
       text-decoration: none;
       color: var(--ink-muted);
-      font-weight: 500;
-      transition: color 150ms var(--ease);
+      transition: color 140ms var(--ease);
     }
 
     .footer-links a:hover {
       color: var(--ink);
     }
 
-    @media (max-width: 900px) {
-      .cap-grid {
+    @media (max-width: 960px) {
+      .wb-body,
+      .tools-explorer,
+      .fs-grid,
+      .install-layout,
+      .split-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .wb-flows {
+        border-inline-end: 0;
+        border-block-end: 1px solid var(--border);
+      }
+
+      .tool-detail {
+        position: static;
+      }
+
+      .proto-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .install-layout,
-      .security-grid {
-        grid-template-columns: minmax(0, 1fr);
+
+      .tool-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 600px) {
-      .cap-grid {
+    @media (max-width: 640px) {
+      .tool-list,
+      .proto-grid {
         grid-template-columns: minmax(0, 1fr);
       }
     }
@@ -787,16 +1387,17 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="site-header" id="siteHeader">
     <div class="header-inner" id="headerInner">
       <a class="site-logo" href="./" aria-current="page">
         <svg width="26" height="26" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-          <rect width="34" height="34" rx="8" fill="#0D1117"/>
-          <rect x="5" y="5" width="24" height="24" rx="5" stroke="#FFFFFF" stroke-width="2.2"/>
-          <circle cx="17" cy="17" r="5.5" stroke="#58A6FF" stroke-width="2.2"/>
+          <rect width="34" height="34" rx="8" fill="#111827"/>
+          <rect x="5" y="5" width="24" height="24" rx="5" stroke="#F1F5F9" stroke-width="2.2"/>
+          <circle cx="17" cy="17" r="5.5" stroke="#60A5FA" stroke-width="2.2"/>
           <circle cx="17" cy="17" r="2" fill="#FFFFFF"/>
-          <line x1="21" y1="21" x2="26" y2="26" stroke="#58A6FF" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="21" y1="21" x2="26" y2="26" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
         <span>Proxy<span class="accent">Lens</span></span>
       </a>
@@ -816,8 +1417,10 @@
         </button>
 
         <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="#inspector">Inspector</a></li>
-          <li><a href="#capabilities">Capabilities</a></li>
+          <li><a href="#workbench">Workbench</a></li>
+          <li><a href="#screenshots">Inspector</a></li>
+          <li><a href="#tools">33 MCP Tools</a></li>
+          <li><a href="#filesystem">Store &amp; Protocols</a></li>
           <li><a href="#install">Install</a></li>
           <li><a href="#compare">Compare</a></li>
           <li><a href="#security">Security</a></li>
@@ -828,153 +1431,293 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="inspector">
+    <section class="hero-wrap" id="workbench">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
       <div class="hero-inner">
         <h1>Network debugging your coding agent can drive</h1>
         <p class="hero-sub">
           Open-source Charles Proxy alternative with 33 MCP tools, standalone CLI, Live Web Inspector, and default-on secret redaction.
         </p>
-        <div class="hero-action">
+        <div class="hero-cta-row">
           <a class="btn-primary" href="#install">Install ProxyLens</a>
         </div>
 
-        <div class="stage" data-tabs>
-          <div class="tablist" focusgroup="tablist nomemory" role="tablist" aria-label="ProxyLens views">
-            <button type="button" role="tab" id="tab-inspector" aria-selected="true" focusgroupstart>Live Web Inspector</button>
-            <button type="button" role="tab" id="tab-schema" aria-selected="false">Redacted Schema View</button>
-            <button type="button" role="tab" id="tab-portal" aria-selected="false">Mobile CA Onboarding</button>
-            <button type="button" role="tab" id="tab-arch" aria-selected="false">Architecture Blueprint</button>
+        <div class="workbench" aria-label="Interactive ProxyLens workbench simulator">
+          <div class="wb-topbar">
+            <div class="wb-title">
+              <span class="wb-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>proxylens@127.0.0.1:8888</span>
+            </div>
+            <div class="wb-controls">
+              <label class="toggle-control">
+                <input type="checkbox" id="redactToggle" checked />
+                <span>Secret redaction</span>
+              </label>
+              <input
+                type="search"
+                id="flowFilter"
+                class="wb-search"
+                placeholder="Filter flows..."
+                aria-label="Filter simulated captured flows"
+              />
+            </div>
           </div>
 
-          <div class="panels-stack">
-            <div role="tabpanel" aria-labelledby="tab-inspector" tabindex="0">
-              <div class="panel-frame">
-                <img
-                  src="assets/screenshot-inspector.png"
-                  alt="ProxyLens Live Web Inspector displaying mobile checkout HTTPS flows, Map Local 201 mock, 3G throttling, Copy cURL, and Structure View"
-                  width="1440"
-                  height="860"
-                  fetchpriority="high"
-                />
-                <p class="panel-caption">
-                  Live Web Inspector at <code>http://127.0.0.1:8889/</code> showing selective SSL decryption, Map Local mocks, 3G throttling, and one-click Copy cURL.
-                </p>
-              </div>
+          <div class="wb-scenario-bar">
+            <div class="segmented" role="group" aria-label="Agent debugging scenarios">
+              <button type="button" data-scenario="mock" aria-pressed="true">Map Local mock</button>
+              <button type="button" data-scenario="redact" aria-pressed="false">Inspect redacted auth</button>
+              <button type="button" data-scenario="error" aria-pressed="false">Debug 422 checkout</button>
+              <button type="button" data-scenario="mqtt" aria-pressed="false">MQTT + WebSocket</button>
+            </div>
+            <div class="wb-agent-call" id="scenarioCall">map_local(action="add", host="api.foodapp.dev", path="/v2/checkout/apply-coupon", status=201)</div>
+          </div>
+
+          <div class="wb-body">
+            <div class="wb-flows">
+              <table class="flow-list">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Method</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Endpoint</th>
+                    <th scope="col">Rule</th>
+                    <th scope="col">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="flowTableBody"></tbody>
+              </table>
             </div>
 
-            <div role="tabpanel" aria-labelledby="tab-schema" hidden="until-found">
-              <div class="panel-frame">
-                <img
-                  src="assets/screenshot-schema.png"
-                  alt="ProxyLens compact JSON Schema view with automatic JWT, refresh token, and API key redaction preserving field types and byte lengths"
-                  width="1440"
-                  height="860"
-                  fetchpriority="low"
-                  loading="lazy"
-                />
-                <p class="panel-caption">
-                  Compact Schema View turns multi-MB API responses into LLM-safe types while masking JWTs, cookies, and API keys before writing to disk.
-                </p>
+            <div class="wb-inspector">
+              <div class="wb-inspector-head">
+                <span class="wb-inspector-url" id="inspectorUrl">POST https://api.foodapp.dev/v2/checkout/apply-coupon</span>
+                <button type="button" class="copy-btn" id="copyFlowBtn">Copy cURL</button>
               </div>
-            </div>
-
-            <div role="tabpanel" aria-labelledby="tab-portal" hidden="until-found">
-              <div class="panel-frame">
-                <img
-                  src="assets/screenshot-ssl-portal.png"
-                  alt="ProxyLens Root CA onboarding portal at http://chls.pro/ssl with iOS mobileconfig, Android certificate, and Chrome SPKI setup"
-                  width="1440"
-                  height="860"
-                  fetchpriority="low"
-                  loading="lazy"
-                />
-                <p class="panel-caption">
-                  Built-in onboarding portal at <code>http://chls.pro/ssl</code> serves iOS <code>.mobileconfig</code> profiles, Android <code>.crt</code> certs, and Chrome SPKI hashes.
-                </p>
+              <div class="wb-subtabs" role="tablist" aria-label="Flow inspector views">
+                <button type="button" role="tab" data-view="body" aria-selected="true">Response body</button>
+                <button type="button" role="tab" data-view="schema" aria-selected="false">Compact schema</button>
+                <button type="button" role="tab" data-view="headers" aria-selected="false">Headers &amp; TLS</button>
+                <button type="button" role="tab" data-view="curl" aria-selected="false">cURL</button>
               </div>
-            </div>
-
-            <div role="tabpanel" aria-labelledby="tab-arch" hidden="until-found">
-              <div class="panel-frame">
-                <img
-                  src="assets/architecture.jpg"
-                  alt="ProxyLens v1.4.2 architecture diagram covering clients under test, mitmproxy engine, secret redaction store, 33-tool MCP server, and hardened Control API"
-                  width="1600"
-                  height="900"
-                  fetchpriority="low"
-                  loading="lazy"
-                />
-                <p class="panel-caption">
-                  Everything stays on local loopback: mitmproxy HTTP/2 + TLS 1.3 core, redaction layer, filesystem store, and hardened Control API.
-                </p>
-              </div>
+              <pre class="wb-code" id="inspectorOutput"></pre>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section alt" id="capabilities">
+    <section class="section tinted reveal" id="screenshots">
       <div class="section-inner">
         <div class="section-head">
-          <h2>Built for real mobile and API debugging workflows</h2>
+          <h2>Built-in Live Web Inspector and device onboarding</h2>
           <p>
-            After years of configuring Charles Proxy manually for iOS and Android apps, I wired the full workflow into local MCP tools and a CLI so your coding agent can inspect, mock, and diff traffic directly.
+            Every running daemon serves a real-time web inspector on loopback port 8889 alongside the MCP server, plus a local Root CA portal for iOS Simulators, physical iPhones, and Android emulators.
           </p>
         </div>
 
-        <div class="cap-grid">
-          <div class="cap-item">
-            <h3>Selective SSL without breaking pinned apps</h3>
-            <p>Encrypted traffic passes through untouched by default. Add domains live via <code>tls_clienthello</code> and ProxyLens flushes stale sockets with no restart.</p>
-            <code class="cap-code">ssl_proxying(action="add", pattern="api.app.dev")</code>
+        <div data-tabs>
+          <div class="tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Real ProxyLens captures">
+            <button type="button" role="tab" id="tab-shot-inspector" aria-selected="true" focusgroupstart>Live Web Inspector</button>
+            <button type="button" role="tab" id="tab-shot-schema" aria-selected="false">Redacted Schema View</button>
+            <button type="button" role="tab" id="tab-shot-ssl" aria-selected="false">Mobile CA Onboarding</button>
+            <button type="button" role="tab" id="tab-shot-arch" aria-selected="false">Architecture Blueprint</button>
           </div>
 
-          <div class="cap-item">
-            <h3>Default-on secret and token redaction</h3>
-            <p>Authorization headers, cookies, JWTs, and API keys are masked before saving to disk while keeping exact key paths, JSON types, and lengths.</p>
-            <code class="cap-code">[REDACTED:jwt:len=191]</code>
-          </div>
+          <div class="panels-stack">
+            <div role="tabpanel" aria-labelledby="tab-shot-inspector" tabindex="0">
+              <div class="shot-frame">
+                <img
+                  src="assets/screenshot-inspector.png"
+                  alt="ProxyLens Live Web Inspector at 127.0.0.1:8889 showing selective SSL decryption, Map Local mocks, Rewrite rules, and 3G throttling"
+                  width="1440"
+                  height="860"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+                <div class="shot-caption">
+                  Live Web Inspector at http://127.0.0.1:8889/ showing selective SSL decryption, active rules, 3G throttling, and one-click Copy cURL.
+                </div>
+              </div>
+            </div>
 
-          <div class="cap-item">
-            <h3>Live mocks, rewrites, and breakpoints</h3>
-            <p>Short-circuit APIs with Map Local files or inline JSON, reroute hosts with Map Remote, rewrite headers/bodies, or pause live flows on breakpoints.</p>
-            <code class="cap-code">proxylens mock add --host api.app.dev</code>
-          </div>
+            <div role="tabpanel" aria-labelledby="tab-shot-schema" hidden="until-found">
+              <div class="shot-frame">
+                <img
+                  src="assets/screenshot-schema.png"
+                  alt="ProxyLens compact JSON schema view showing redacted JWT and API keys with preserved types and byte lengths"
+                  width="1440"
+                  height="860"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="shot-caption">
+                  Compact schema generator keeps multi-megabyte API responses readable for agents while masking JWTs, refresh tokens, and API keys by default.
+                </div>
+              </div>
+            </div>
 
-          <div class="cap-item">
-            <h3>One-step Android, iOS, and Chrome setup</h3>
-            <p>Automates <code>adb reverse</code> and Android security configs, iOS Simulator keychain certs, physical iPhone profiles, and isolated Chrome SPKI launches.</p>
-            <code class="cap-code">mobile_setup(action="ios_simulator_setup")</code>
-          </div>
+            <div role="tabpanel" aria-labelledby="tab-shot-ssl" hidden="until-found">
+              <div class="shot-frame">
+                <img
+                  src="assets/screenshot-ssl-portal.png"
+                  alt="ProxyLens Root CA and multi-platform onboarding portal at proxylens.local/ssl"
+                  width="1440"
+                  height="860"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="shot-caption">
+                  Open http://proxylens.local/ssl or http://chls.pro/ssl from any routed browser or mobile device to install .mobileconfig, .crt, or Chrome SPKI pins.
+                </div>
+              </div>
+            </div>
 
-          <div class="cap-item">
-            <h3>Multi-protocol wire decoders</h3>
-            <p>Inspects HTTP/2, WebSocket, Socket.IO, GraphQL-WS, schemaless gRPC/Protobuf, MQTT 3.1.1/5.0, Redis, CoAP, SOCKS5, and live DNS spoofing.</p>
-            <code class="cap-code">protocol_listeners + protocol_rules</code>
-          </div>
-
-          <div class="cap-item">
-            <h3>Grep-ready store and OpenAPI 3.1 export</h3>
-            <p>Auto-decompresses gzip/br/zstd into clean folders, diffs flows structurally, imports/exports HAR and cURL, and synthesizes OpenAPI 3.1 specs.</p>
-            <code class="cap-code">proxylens export-openapi -o openapi.json</code>
+            <div role="tabpanel" aria-labelledby="tab-shot-arch" hidden="until-found">
+              <div class="shot-frame">
+                <img
+                  src="assets/architecture.jpg"
+                  alt="ProxyLens v1.4.2 architecture diagram from mobile and browser clients through mitmproxy, redaction, hardened Control API, and 33 MCP tools"
+                  width="1600"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="shot-caption">
+                  Loopback-first v1.4.2 architecture: selective TLS decryption, default-on redaction, hardened Control API guards, and grep-ready session storage.
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="install">
+    <section class="section reveal" id="tools">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2>Explore all 33 MCP tools</h2>
+          <p>
+            Every Charles Proxy and Proxyman workflow is exposed as a structured tool your coding agent can invoke directly, or drive from the standalone CLI. Filter by workflow and click any tool to see an example prompt.
+          </p>
+        </div>
+
+        <div class="tools-controls">
+          <div class="segmented" role="group" aria-label="Filter MCP tools by category" id="toolCategoryBar">
+            <button type="button" data-cat="all" aria-pressed="true">All (33)</button>
+            <button type="button" data-cat="core" aria-pressed="false">Core &amp; Mobile</button>
+            <button type="button" data-cat="inspect" aria-pressed="false">Traffic &amp; Grep</button>
+            <button type="button" data-cat="rules" aria-pressed="false">Mocks &amp; Rules</button>
+            <button type="button" data-cat="proto" aria-pressed="false">Multi-Protocol</button>
+            <button type="button" data-cat="security" aria-pressed="false">Security &amp; Export</button>
+          </div>
+          <input
+            type="search"
+            id="toolSearch"
+            class="tools-search"
+            placeholder="Search 33 tools (ssl, mock, mqtt)..."
+            aria-label="Search all 33 MCP tools"
+          />
+        </div>
+
+        <div class="tools-explorer">
+          <div class="tool-list" id="toolList" role="listbox" aria-label="ProxyLens MCP tools"></div>
+
+          <aside class="tool-detail" id="toolDetail" aria-live="polite">
+            <h3 id="tdName">ssl_proxying</h3>
+            <p id="tdDesc"></p>
+            <span class="tool-prompt-label">Ask your coding agent</span>
+            <div class="code-shell">
+              <div class="code-bar">
+                <span id="tdCatLabel">Core &amp; Mobile</span>
+                <button type="button" class="copy-btn" id="tdCopyBtn">Copy prompt</button>
+              </div>
+              <pre class="code-block wrap" id="tdPrompt"></pre>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tinted reveal" id="filesystem">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2>Grep-ready filesystem capture and 16 wire protocols</h2>
+          <p>
+            Instead of locking captures inside opaque binary archives, ProxyLens decompresses gzip, Brotli, and zstd bodies into plain folders ready for ripgrep, jq, and Python scripts. Select any artifact to preview its exact layout.
+          </p>
+        </div>
+
+        <div class="fs-grid">
+          <div class="fs-tree" role="listbox" aria-label="Session capture directory files">
+            <div class="fs-dir">~/.local/share/proxylens/sessions/current/</div>
+            <div class="fs-dir">&nbsp;&nbsp;flows/000016_POST_api.foodapp.dev_apply-coupon/</div>
+            <button type="button" class="fs-file" role="option" data-file="meta" aria-selected="true">meta.json</button>
+            <button type="button" class="fs-file" role="option" data-file="headers" aria-selected="false">request_headers.json</button>
+            <button type="button" class="fs-file" role="option" data-file="body" aria-selected="false">response_body.txt</button>
+            <button type="button" class="fs-file" role="option" data-file="schema" aria-selected="false">response_schema.json</button>
+            <button type="button" class="fs-file" role="option" data-file="ws" aria-selected="false">websocket_frames.jsonl</button>
+          </div>
+
+          <div class="code-shell">
+            <div class="code-bar">
+              <span id="fsPreviewTitle">flows/000016_POST_api.foodapp.dev_apply-coupon/meta.json</span>
+              <button type="button" class="copy-btn" data-copy-target="fsPreviewCode">Copy</button>
+            </div>
+            <pre class="code-block" id="fsPreviewCode"></pre>
+          </div>
+        </div>
+
+        <div class="proto-grid" aria-label="Supported protocols">
+          <div class="proto-cell">
+            <h3>HTTP/1.1, HTTP/2 &amp; HTTPS</h3>
+            <p>Selective TLS 1.3 decryption, ALPN negotiation, and live socket flush.</p>
+          </div>
+          <div class="proto-cell">
+            <h3>WebSocket &amp; SSE</h3>
+            <p>Frame-by-frame capture, mutation, drop rules, and chunk inspection.</p>
+          </div>
+          <div class="proto-cell">
+            <h3>gRPC &amp; Protobuf</h3>
+            <p>Schemaless wire decoding without needing local .proto descriptors.</p>
+          </div>
+          <div class="proto-cell">
+            <h3>MQTT 3.1.1 &amp; 5.0</h3>
+            <p>Topic wildcard (+/#) packet inspection, payload rewrite, and replay.</p>
+          </div>
+          <div class="proto-cell">
+            <h3>Socket.IO &amp; GraphQL-WS</h3>
+            <p>Real-time subscription frames decoded directly into JSONL logs.</p>
+          </div>
+          <div class="proto-cell">
+            <h3>SignalR, STOMP &amp; JSON-RPC</h3>
+            <p>Inspect hub frames, broker queues, and nested MCP stdio or HTTP calls.</p>
+          </div>
+          <div class="proto-cell">
+            <h3>Redis RESP &amp; CoAP/UDP</h3>
+            <p>Capture cache commands and lightweight IoT datagram exchanges.</p>
+          </div>
+          <div class="proto-cell">
+            <h3>DNS Proxy &amp; SOCKS5</h3>
+            <p>Spoof hostnames inside the proxy without editing /etc/hosts or root.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="install">
       <div class="section-inner">
         <div class="install-layout">
           <div>
             <h2>Start capturing in under a minute</h2>
             <p>
-              Install via Homebrew, PyPI, or run directly with <code>uvx</code>. Works standalone from your terminal or connected to Claude Code, Cursor, Antigravity, Windsurf, Codex, and LobeHub.
+              Install via Homebrew, PyPI, or run without installing via <code>uvx</code>. Use the standalone CLI directly in your terminal or connect to Claude Code, Cursor, Antigravity, Windsurf, Codex, and LobeHub.
             </p>
             <ol class="install-list">
-              <li>Run <code>proxylens doctor</code> to verify Python, ports, CA certificate, and Chrome/ADB tooling.</li>
-              <li>Start the proxy on <code>127.0.0.1:8888</code> and open the Live Web Inspector at <code>http://127.0.0.1:8889/</code>.</li>
-              <li>Wire into your coding agent automatically with <code>proxylens setup claude-code --write</code>.</li>
+              <li>Run <code>proxylens doctor</code> to verify Python, ports, Root CA, and Chrome or ADB tooling.</li>
+              <li>Start the daemon on <code>127.0.0.1:8888</code> and open the Web Inspector at <code>http://127.0.0.1:8889/</code>.</li>
+              <li>Generate your MCP client config automatically with <code>proxylens setup claude-code --write</code>.</li>
             </ol>
           </div>
 
@@ -982,7 +1725,7 @@
             <div class="tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Installation methods">
               <button type="button" role="tab" id="tab-brew" aria-selected="true" focusgroupstart>Homebrew</button>
               <button type="button" role="tab" id="tab-pip" aria-selected="false">PyPI / uvx</button>
-              <button type="button" role="tab" id="tab-mcp" aria-selected="false">MCP Client Setup</button>
+              <button type="button" role="tab" id="tab-mcp" aria-selected="false">MCP Client</button>
               <button type="button" role="tab" id="tab-docker" aria-selected="false">Docker</button>
             </div>
 
@@ -990,7 +1733,7 @@
               <div role="tabpanel" aria-labelledby="tab-brew" tabindex="0">
                 <div class="code-shell">
                   <div class="code-bar">
-                    <span>macOS / Linux Homebrew</span>
+                    <span>macOS &amp; Linux Homebrew</span>
                     <button type="button" class="copy-btn" data-copy-target="code-brew">Copy</button>
                   </div>
                   <pre class="code-block" id="code-brew">brew install robs12134/proxylens/proxylens
@@ -1006,7 +1749,7 @@ proxylens start --port 8888 --control-port 8889</pre>
                     <button type="button" class="copy-btn" data-copy-target="code-pip">Copy</button>
                   </div>
                   <pre class="code-block" id="code-pip">pip install proxylens
-# or zero-install with uvx:
+# or run without installing:
 uvx --from proxylens proxylens start</pre>
                 </div>
               </div>
@@ -1014,11 +1757,11 @@ uvx --from proxylens proxylens start</pre>
               <div role="tabpanel" aria-labelledby="tab-mcp" hidden="until-found">
                 <div class="code-shell">
                   <div class="code-bar">
-                    <span>Claude Code / Cursor / Windsurf / Antigravity</span>
+                    <span>Claude Code, Cursor, Windsurf &amp; Antigravity</span>
                     <button type="button" class="copy-btn" data-copy-target="code-mcp">Copy</button>
                   </div>
                   <pre class="code-block" id="code-mcp">proxylens setup claude-code --write
-# or paste into any MCP client config:
+# or paste into your MCP client config:
 {
   "mcpServers": {
     "proxylens": {
@@ -1047,12 +1790,12 @@ docker compose up -d</pre>
       </div>
     </section>
 
-    <section class="section alt" id="compare">
+    <section class="section tinted reveal" id="compare">
       <div class="section-inner">
         <div class="section-head">
           <h2>How ProxyLens compares</h2>
           <p>
-            GUI proxies were built for manual point-and-click inspection. ProxyLens gives both humans and coding agents structured filesystem access and live control.
+            Desktop GUI proxies were built for manual point-and-click debugging. ProxyLens gives both engineers and AI coding agents structured filesystem capture, live hot-reload rules, and zero-cost open source licensing.
           </p>
         </div>
 
@@ -1117,37 +1860,63 @@ docker compose up -d</pre>
       </div>
     </section>
 
-    <section class="section" id="security">
+    <section class="section reveal" id="security">
       <div class="section-inner">
-        <div class="security-grid">
+        <div class="split-grid">
           <div>
             <h2>Local-first security hardened in v1.4.2</h2>
-            <p>
-              A debugging proxy sees sensitive traffic, so ProxyLens keeps everything on loopback with zero cloud relay, zero telemetry, and strict Control API guards.
+            <p style="color: var(--ink-muted); max-inline-size: 54ch; margin-block-end: 1.5rem;">
+              A debugging proxy sees sensitive traffic, so ProxyLens stays strictly on local loopback with zero telemetry, zero cloud relay, and verified Control API protection.
             </p>
-            <div style="margin-block-start: 1.5rem;">
-              <a class="btn-primary" href="https://github.com/robs12134/proxylens" target="_blank" rel="noopener">View source on GitHub</a>
-            </div>
+            <ul class="sec-list">
+              <li>
+                <h3>Browser and DNS-rebinding protection</h3>
+                <p>The Control API on <code>127.0.0.1:8889</code> validates <code>Host</code>, <code>Origin</code>, and <code>Sec-Fetch-Site</code> headers on every request, blocking cross-site browser attacks.</p>
+              </li>
+              <li>
+                <h3>Per-run Bearer token with 0600 permissions</h3>
+                <p>Mutating endpoints and breakpoint controls require a random per-run token written to <code>daemon_state.json</code> with owner-only file permissions.</p>
+              </li>
+              <li>
+                <h3>No remote script hook injection</h3>
+                <p><code>POST /rules/update</code> enforces <code>application/json</code> and refuses <code>script_hooks</code> over HTTP. Script hooks load strictly from local <code>rules.json</code>.</p>
+              </li>
+              <li>
+                <h3>Private Root CA stays on your disk</h3>
+                <p>Generated CA keys never leave your local data directory. Isolated Chrome testing uses SPKI pinning instead of modifying OS trust stores.</p>
+              </li>
+            </ul>
           </div>
 
-          <ul class="sec-list">
-            <li>
-              <h3>Browser and DNS-rebinding protection</h3>
-              <p>The Control API on <code>127.0.0.1:8889</code> validates <code>Host</code>, <code>Origin</code>, and <code>Sec-Fetch-Site</code> headers on every request, blocking cross-site browser attacks.</p>
-            </li>
-            <li>
-              <h3>Per-run Bearer token with 0600 permissions</h3>
-              <p>All mutating endpoints and breakpoint controls require a random per-run token stored in <code>daemon_state.json</code> with owner-only file permissions.</p>
-            </li>
-            <li>
-              <h3>No remote script hook injection</h3>
-              <p><code>POST /rules/update</code> enforces <code>application/json</code> and refuses <code>script_hooks</code> over HTTP. Script hooks load strictly from local <code>rules.json</code>.</p>
-            </li>
-            <li>
-              <h3>Private CA stays on your disk</h3>
-              <p>Generated Root CA keys live inside your local data folder and never leave your machine. Chrome testing uses isolated SPKI pinning instead of editing OS trust stores.</p>
-            </li>
-          </ul>
+          <div>
+            <h2>Common questions</h2>
+            <div class="faq-list" id="faqAccordion">
+              <details open>
+                <summary>Does ProxyLens break apps with SSL certificate pinning?</summary>
+                <div class="faq-body">
+                  <p>No. SSL proxying defaults to selective passthrough mode, so unconfigured domains (like Apple Pay, banking SDKs, or pinned third-party hosts) pass through untouched. Add only the API hosts you want to decrypt live, and ProxyLens flushes stale sockets without restarting.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Do I need Claude Code or an AI agent to use ProxyLens?</summary>
+                <div class="faq-body">
+                  <p>No. ProxyLens ships as a standalone CLI (<code>proxylens start</code>, <code>proxylens flows</code>, <code>proxylens mock</code>, <code>proxylens export-openapi</code>) and includes the Live Web Inspector at <code>http://127.0.0.1:8889/</code>. The 33 MCP tools are optional when you want an agent to drive it.</p>
+                </div>
+              </details>
+              <details>
+                <summary>How does iOS Simulator and Android debugging setup work?</summary>
+                <div class="faq-body">
+                  <p>Run <code>mobile_setup(action="ios_simulator_setup")</code> to install the Root CA directly into the booted iOS Simulator keychain via <code>xcrun simctl</code>, or <code>android_setup</code> to wire <code>adb reverse</code> and push the CA certificate automatically. For physical iPhones, open <code>http://proxylens.local/ssl</code> to download the <code>.mobileconfig</code> profile.</p>
+                </div>
+              </details>
+              <details>
+                <summary>Why is secret redaction enabled by default?</summary>
+                <div class="faq-body">
+                  <p>When coding agents inspect captured sessions, raw bearer tokens, session cookies, and JWT secrets should not enter LLM context windows or stay unmasked on disk. ProxyLens masks sensitive headers and JSON fields into typed length tokens like <code>[REDACTED:jwt:len=191]</code> while preserving exact schemas and keys.</p>
+                </div>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1155,132 +1924,799 @@ docker compose up -d</pre>
 
   <footer>
     <div class="footer-inner">
-      <span>ProxyLens v1.4.2 · MIT License · Built by Robin Singh</span>
-      <div class="footer-links">
+      <span>ProxyLens v1.4.2 &middot; MIT License &middot; Built by Robin Singh</span>
+      <nav class="footer-links" aria-label="Project links">
         <a href="https://github.com/robs12134/proxylens" target="_blank" rel="noopener">GitHub</a>
         <a href="https://pypi.org/project/proxylens/" target="_blank" rel="noopener">PyPI</a>
         <a href="https://lobehub.com/mcp/robs12134-proxylens" target="_blank" rel="noopener">LobeHub MCP</a>
         <a href="https://github.com/robs12134/homebrew-proxylens" target="_blank" rel="noopener">Homebrew Tap</a>
-        <a href="https://github.com/robs12134/proxylens/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy</a>
-      </div>
+        <a href="https://github.com/robs12134/proxylens/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/robs12134/proxylens/issues" target="_blank" rel="noopener">Issues</a>
+      </nav>
     </div>
   </footer>
 
   <script>
-    // Feature-detected Popover polyfill only when native support is missing
-    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-      import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {});
-    }
+    (() => {
+      // 1. Scroll-progress fallback for browsers without animation-timeline: scroll()
+      if (!CSS.supports('animation-timeline', 'scroll()') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const bar = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = 'scaleX(' + pct + ')';
+        }, { passive: true });
+      }
 
-    // Scrolled header separation
-    const header = document.getElementById("siteHeader");
-    const inner = document.getElementById("headerInner");
-    const menu = document.getElementById("site-menu");
+      // 2. Responsive single-nav ResizeObserver (Modern Web Guidance)
+      const header = document.getElementById('siteHeader');
+      const headerInner = document.getElementById('headerInner');
+      const menu = document.getElementById('site-menu');
+      const menuButton = header.querySelector('.menu-button');
 
-    const syncScroll = () => {
-      header.classList.toggle("is-scrolled", window.scrollY > 8);
-    };
-    window.addEventListener("scroll", syncScroll, { passive: true });
-    syncScroll();
-
-    // Content-aware responsive navbar (ResizeObserver, no hardcoded breakpoint)
-    let lastWidth = 0;
-    function updateNavLayout() {
-      const w = header.clientWidth;
-      const wasWide = header.classList.contains("is-wide");
-      if (!wasWide && w <= lastWidth && lastWidth > 0) return;
-      lastWidth = w;
-
-      const wasOpen = !wasWide && menu.matches(":popover-open");
-      header.classList.add("is-measuring", "is-wide");
-      menu.removeAttribute("popover");
-      const fits = inner.scrollWidth <= inner.clientWidth;
-      if (!fits) {
-        header.classList.remove("is-wide");
-        menu.setAttribute("popover", "auto");
-        if (wasOpen && typeof menu.showPopover === "function") {
-          try { menu.showPopover(); } catch {}
+      function updateNavMode() {
+        header.classList.add('is-measuring', 'is-wide');
+        const fits = headerInner.scrollWidth <= headerInner.clientWidth + 1;
+        header.classList.toggle('is-wide', fits);
+        if (fits) {
+          menu.removeAttribute('popover');
+          menuButton.setAttribute('aria-expanded', 'false');
+        } else {
+          menu.setAttribute('popover', 'auto');
         }
-      }
-      requestAnimationFrame(() => header.classList.remove("is-measuring"));
-    }
-
-    const ro = new ResizeObserver(() => updateNavLayout());
-    ro.observe(header);
-    ro.observe(menu);
-    updateNavLayout();
-
-    // Close mobile popover when clicking an in-page link
-    menu.addEventListener("click", (e) => {
-      if (e.target.closest("a") && menu.hasAttribute("popover") && typeof menu.hidePopover === "function") {
-        try { menu.hidePopover(); } catch {}
-      }
-    });
-
-    // Accessible Tabs (selection follows focus + hidden="until-found" + beforematch sync)
-    for (const root of document.querySelectorAll("[data-tabs]")) {
-      const tablist = root.querySelector('[role="tablist"]');
-      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
-      const panels = Array.from(root.querySelectorAll('[role="tabpanel"]'));
-
-      function selectTab(target, focusTab = false) {
-        tabs.forEach((t, idx) => {
-          const active = t === target;
-          t.setAttribute("aria-selected", String(active));
-          t.toggleAttribute("focusgroupstart", active);
-          t.tabIndex = active ? 0 : -1;
-          const panel = panels[idx];
-          if (!panel) return;
-          if (active) {
-            panel.removeAttribute("hidden");
-            panel.tabIndex = 0;
-          } else {
-            panel.setAttribute("hidden", "until-found");
-            panel.removeAttribute("tabindex");
-          }
-        });
-        if (focusTab) target.focus();
-        target.scrollIntoView({ block: "nearest", inline: "nearest" });
+        requestAnimationFrame(() => header.classList.remove('is-measuring'));
       }
 
-      tabs.forEach((tab, idx) => {
-        tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1;
-        tab.addEventListener("click", () => selectTab(tab));
-        tab.addEventListener("keydown", (e) => {
-          let next = null;
-          if (e.key === "ArrowRight") next = tabs[(idx + 1) % tabs.length];
-          else if (e.key === "ArrowLeft") next = tabs[(idx - 1 + tabs.length) % tabs.length];
-          else if (e.key === "Home") next = tabs[0];
-          else if (e.key === "End") next = tabs[tabs.length - 1];
-          if (next) {
+      new ResizeObserver(updateNavMode).observe(headerInner);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateNavMode);
+      }
+      updateNavMode();
+
+      menu.addEventListener('toggle', (e) => {
+        menuButton.setAttribute('aria-expanded', String(e.newState === 'open'));
+      });
+
+      menu.addEventListener('click', (e) => {
+        if (e.target.closest('a') && menu.matches(':popover-open')) {
+          menu.hidePopover();
+        }
+      });
+
+      const onScrollHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 14);
+      window.addEventListener('scroll', onScrollHeader, { passive: true });
+      onScrollHeader();
+
+      // 3. Accessible Tabs with hidden="until-found" & beforematch (Modern Web Guidance)
+      document.querySelectorAll('[data-tabs]').forEach((root) => {
+        const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+        const panels = Array.from(root.querySelectorAll('[role="tabpanel"]'));
+
+        function selectTab(nextTab, focusTab = false) {
+          const idx = tabs.indexOf(nextTab);
+          if (idx === -1) return;
+          tabs.forEach((tab, i) => {
+            const active = i === idx;
+            tab.setAttribute('aria-selected', String(active));
+            tab.toggleAttribute('focusgroupstart', active);
+            if (!('focusgroup' in HTMLElement.prototype)) {
+              tab.tabIndex = active ? 0 : -1;
+            }
+          });
+          panels.forEach((panel, i) => {
+            const active = i === idx;
+            panel.hidden = active ? false : 'until-found';
+            if (active) panel.setAttribute('tabindex', '0');
+            else panel.removeAttribute('tabindex');
+          });
+          if (focusTab) nextTab.focus();
+        }
+
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => selectTab(tab, false));
+          tab.addEventListener('keydown', (e) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
             e.preventDefault();
-            selectTab(next, true);
+            const cur = tabs.indexOf(tab);
+            let next = cur;
+            if (e.key === 'ArrowRight') next = (cur + 1) % tabs.length;
+            if (e.key === 'ArrowLeft') next = (cur - 1 + tabs.length) % tabs.length;
+            if (e.key === 'Home') next = 0;
+            if (e.key === 'End') next = tabs.length - 1;
+            selectTab(tabs[next], true);
+          });
+        });
+
+        panels.forEach((panel, i) => {
+          panel.addEventListener('beforematch', () => selectTab(tabs[i], false));
+        });
+      });
+
+      // 4. Interactive Hero Workbench Simulator
+      const FLOWS = [
+        {
+          id: 6,
+          method: 'POST',
+          status: 201,
+          statusClass: 'st-ok',
+          host: 'api.foodapp.dev',
+          path: '/v2/checkout/apply-coupon',
+          rule: 'MAP LOCAL',
+          ruleClass: 'st-proto',
+          time: '2 ms',
+          url: 'https://api.foodapp.dev/v2/checkout/apply-coupon',
+          bodyRedacted: `{
+  "order_preview_id": "ord_mock_2026_991",
+  "status": "coupon_applied",
+  "coupon_code": "FREEDELIVERY",
+  "subtotal_inr": 420,
+  "discount_inr": 120,
+  "payable_inr": 300,
+  "payment_token": "[[R:[REDACTED:secret:len=38]]]",
+  "mock_source": "proxylens:map_local:ml_coupon_201"
+}`,
+          bodyRaw: `{
+  "order_preview_id": "ord_mock_2026_991",
+  "status": "coupon_applied",
+  "coupon_code": "FREEDELIVERY",
+  "subtotal_inr": 420,
+  "discount_inr": 120,
+  "payable_inr": 300,
+  "payment_token": "[[E:tok_live_98c1f0e2a7b44f910d33a81e]]",
+  "mock_source": "proxylens:map_local:ml_coupon_201"
+}`,
+          schemaRedacted: `{
+  "order_preview_id": "string(len=17)",
+  "status": "string(len=14)",
+  "coupon_code": "string(len=12)",
+  "subtotal_inr": "int",
+  "discount_inr": "int",
+  "payable_inr": "int",
+  "payment_token": "[[R:string(redacted, type=secret, len=38)]]",
+  "mock_source": "string(len=33)"
+}`,
+          schemaRaw: `{
+  "order_preview_id": "string(len=17)",
+  "status": "string(len=14)",
+  "coupon_code": "string(len=12)",
+  "subtotal_inr": "int",
+  "discount_inr": "int",
+  "payable_inr": "int",
+  "payment_token": "[[E:string(raw, len=38)]]",
+  "mock_source": "string(len=33)"
+}`,
+          headersRedacted: `TLS: TLSv1.3 (ALPN h2) | Selective SSL Decrypt
+Applied rules: ml_coupon_201, inject_qa_headers
+
+> POST /v2/checkout/apply-coupon HTTP/2
+> host: api.foodapp.dev
+> authorization: [[R:[REDACTED:bearer_jwt:len=191]]]
+> x-qa-build: ios-sim-18.2
+> content-type: application/json
+
+< HTTP/2 201 Created
+< x-proxylens-mock: ml_coupon_201
+< set-cookie: [[R:[REDACTED:cookie:len=84]]]`,
+          headersRaw: `TLS: TLSv1.3 (ALPN h2) | Selective SSL Decrypt
+Applied rules: ml_coupon_201, inject_qa_headers
+
+> POST /v2/checkout/apply-coupon HTTP/2
+> host: api.foodapp.dev
+> authorization: [[E:Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c3JfODgyIn0.k9xR7v...]]
+> x-qa-build: ios-sim-18.2
+> content-type: application/json
+
+< HTTP/2 201 Created
+< x-proxylens-mock: ml_coupon_201
+< set-cookie: [[E:sid=9a81fc2201d47e18; HttpOnly; Secure; SameSite=Lax]]`,
+          curl: `curl -X POST 'https://api.foodapp.dev/v2/checkout/apply-coupon' \\
+  -H 'content-type: application/json' \\
+  -H 'x-qa-build: ios-sim-18.2' \\
+  -H 'authorization: [REDACTED:bearer_jwt:len=191]' \\
+  --data-raw '{"coupon_code":"FREEDELIVERY","cart_id":"crt_901"}'`
+        },
+        {
+          id: 5,
+          method: 'GET',
+          status: 200,
+          statusClass: 'st-ok',
+          host: 'api.foodapp.dev',
+          path: '/v2/auth/session',
+          rule: 'TLS + REDACT',
+          ruleClass: 'st-ok',
+          time: '88 ms',
+          url: 'https://api.foodapp.dev/v2/auth/session',
+          bodyRedacted: `{
+  "user_id": "usr_88219",
+  "plan": "pro_annual",
+  "access_token": "[[R:[REDACTED:jwt:len=191]]]",
+  "refresh_token": "[[R:[REDACTED:secret:len=48]]]",
+  "api_key": "[[R:[REDACTED:api_key:len=36]]]",
+  "expires_in": 3600
+}`,
+          bodyRaw: `{
+  "user_id": "usr_88219",
+  "plan": "pro_annual",
+  "access_token": "[[E:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoidXNyXzg4MjE5In0.s8KpQ2z9]]",
+  "refresh_token": "[[E:rft_live_8d21a9f0c41e29b8a1d30f4e99c2]]",
+  "api_key": "[[E:pl_demo_4f90a21c88e012b741c09e2f1a]]",
+  "expires_in": 3600
+}`,
+          schemaRedacted: `{
+  "user_id": "string(len=9)",
+  "plan": "string(len=10)",
+  "access_token": "[[R:string(redacted, type=jwt, len=191)]]",
+  "refresh_token": "[[R:string(redacted, type=secret, len=48)]]",
+  "api_key": "[[R:string(redacted, type=api_key, len=36)]]",
+  "expires_in": "int"
+}`,
+          schemaRaw: `{
+  "user_id": "string(len=9)",
+  "plan": "string(len=10)",
+  "access_token": "[[E:string(raw_jwt, len=191)]]",
+  "refresh_token": "[[E:string(raw, len=48)]]",
+  "api_key": "[[E:string(raw, len=36)]]",
+  "expires_in": "int"
+}`,
+          headersRedacted: `TLS: TLSv1.3 (ALPN h2) | Default-on Redaction Active
+
+> GET /v2/auth/session HTTP/2
+> cookie: [[R:[REDACTED:cookie:len=112]]]
+> x-api-key: [[R:[REDACTED:api_key:len=36]]]
+
+< HTTP/2 200 OK
+< content-encoding: br (auto-decompressed on disk)
+< cache-control: private, no-store`,
+          headersRaw: `TLS: TLSv1.3 (ALPN h2) | Redaction Disabled
+
+> GET /v2/auth/session HTTP/2
+> cookie: [[E:session_id=77b2f90e1c4a8d2; csrf=91a4d2c]]
+> x-api-key: [[E:pl_demo_4f90a21c88e012b741c09e2f1a]]
+
+< HTTP/2 200 OK
+< content-encoding: br (auto-decompressed on disk)
+< cache-control: private, no-store`,
+          curl: `curl 'https://api.foodapp.dev/v2/auth/session' \\
+  -H 'x-api-key: [REDACTED:api_key:len=36]' \\
+  -H 'cookie: [REDACTED:cookie:len=112]'`
+        },
+        {
+          id: 4,
+          method: 'POST',
+          status: 422,
+          statusClass: 'st-err',
+          host: 'checkout.foodapp.dev',
+          path: '/v2/cart/validate',
+          rule: 'THROTTLE 3G',
+          ruleClass: 'st-warn',
+          time: '342 ms',
+          url: 'https://checkout.foodapp.dev/v2/cart/validate',
+          bodyRedacted: `{
+  "error": "INVALID_DELIVERY_SLOT",
+  "field": "delivery_window_id",
+  "message": "Slot win_1900 expired 42s ago",
+  "retryable": true,
+  "suggested_slot": "win_1930"
+}`,
+          bodyRaw: `{
+  "error": "INVALID_DELIVERY_SLOT",
+  "field": "delivery_window_id",
+  "message": "Slot win_1900 expired 42s ago",
+  "retryable": true,
+  "suggested_slot": "win_1930"
+}`,
+          schemaRedacted: `{
+  "error": "string(len=21)",
+  "field": "string(len=18)",
+  "message": "string(len=30)",
+  "retryable": "bool",
+  "suggested_slot": "string(len=8)"
+}`,
+          schemaRaw: `{
+  "error": "string(len=21)",
+  "field": "string(len=18)",
+  "message": "string(len=30)",
+  "retryable": "bool",
+  "suggested_slot": "string(len=8)"
+}`,
+          headersRedacted: `TLS: TLSv1.3 | Network Throttle Profile: 3G (750 kbps, +220ms latency)
+
+> POST /v2/cart/validate HTTP/2
+> authorization: [[R:[REDACTED:bearer_jwt:len=191]]]
+
+< HTTP/2 422 Unprocessable Entity
+< x-request-id: req_01JFK8A99X`,
+          headersRaw: `TLS: TLSv1.3 | Network Throttle Profile: 3G (750 kbps, +220ms latency)
+
+> POST /v2/cart/validate HTTP/2
+> authorization: [[E:Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c3JfODgyIn0.k9xR7v...]]
+
+< HTTP/2 422 Unprocessable Entity
+< x-request-id: req_01JFK8A99X`,
+          curl: `curl -X POST 'https://checkout.foodapp.dev/v2/cart/validate' \\
+  -H 'content-type: application/json' \\
+  --data-raw '{"delivery_window_id":"win_1900"}'`
+        },
+        {
+          id: 3,
+          method: 'WS',
+          status: 101,
+          statusClass: 'st-proto',
+          host: 'api.foodapp.dev',
+          path: '/v2/orders/live',
+          rule: 'STREAM',
+          ruleClass: 'st-proto',
+          time: '14 ms',
+          url: 'wss://api.foodapp.dev/v2/orders/live',
+          bodyRedacted: `# websocket_frames.jsonl (3 frames captured)
+{"seq":1,"dir":"in","op":"text","payload":{"event":"rider_assigned","eta_sec":480}}
+{"seq":2,"dir":"out","op":"text","payload":{"event":"ack","token":"[[R:[REDACTED:secret:len=32]]]"}}
+{"seq":3,"dir":"in","op":"text","payload":{"event":"location","lat":28.6139,"lng":77.2090}}`,
+          bodyRaw: `# websocket_frames.jsonl (3 frames captured)
+{"seq":1,"dir":"in","op":"text","payload":{"event":"rider_assigned","eta_sec":480}}
+{"seq":2,"dir":"out","op":"text","payload":{"event":"ack","token":"[[E:ws_tok_88a1c92e71f02b41]]"}}
+{"seq":3,"dir":"in","op":"text","payload":{"event":"location","lat":28.6139,"lng":77.2090}}`,
+          schemaRedacted: `{
+  "frames": "array(len=3)",
+  "frames[].dir": "enum(in|out)",
+  "frames[].payload.event": "string",
+  "frames[].payload.token": "[[R:string(redacted, type=secret, len=32)]]"
+}`,
+          schemaRaw: `{
+  "frames": "array(len=3)",
+  "frames[].dir": "enum(in|out)",
+  "frames[].payload.event": "string",
+  "frames[].payload.token": "[[E:string(raw, len=32)]]"
+}`,
+          headersRedacted: `Protocol: WebSocket (RFC 6455) over TLSv1.3
+Frames saved to: flows/000003_WS_orders_live/websocket_frames.jsonl
+
+> GET /v2/orders/live HTTP/1.1
+> upgrade: websocket
+> sec-websocket-protocol: json-v2
+
+< HTTP/1.1 101 Switching Protocols`,
+          headersRaw: `Protocol: WebSocket (RFC 6455) over TLSv1.3
+Frames saved to: flows/000003_WS_orders_live/websocket_frames.jsonl
+
+> GET /v2/orders/live HTTP/1.1
+> upgrade: websocket
+> sec-websocket-protocol: json-v2
+
+< HTTP/1.1 101 Switching Protocols`,
+          curl: `websocat 'wss://api.foodapp.dev/v2/orders/live' -H 'Sec-WebSocket-Protocol: json-v2'`
+        },
+        {
+          id: 2,
+          method: 'MQTT',
+          status: 'PUB',
+          statusClass: 'st-proto',
+          host: 'broker.iot.local:1883',
+          path: '/telemetry/device/42',
+          rule: 'MQTT RULE',
+          ruleClass: 'st-proto',
+          time: '4 ms',
+          url: 'mqtt://broker.iot.local:1883/telemetry/device/42',
+          bodyRedacted: `{
+  "packet": "PUBLISH",
+  "qos": 1,
+  "topic": "telemetry/device/42",
+  "payload": {
+    "battery_pct": 87,
+    "temp_c": 31.4,
+    "device_secret": "[[R:[REDACTED:secret:len=28]]]"
+  }
+}`,
+          bodyRaw: `{
+  "packet": "PUBLISH",
+  "qos": 1,
+  "topic": "telemetry/device/42",
+  "payload": {
+    "battery_pct": 87,
+    "temp_c": 31.4,
+    "device_secret": "[[E:iot_key_91c2f7a0b83e19d4]]"
+  }
+}`,
+          schemaRedacted: `{
+  "packet": "string(PUBLISH)",
+  "qos": "int",
+  "topic": "string(len=19)",
+  "payload.battery_pct": "int",
+  "payload.device_secret": "[[R:string(redacted, type=secret, len=28)]]"
+}`,
+          schemaRaw: `{
+  "packet": "string(PUBLISH)",
+  "qos": "int",
+  "topic": "string(len=19)",
+  "payload.battery_pct": "int",
+  "payload.device_secret": "[[E:string(raw, len=28)]]"
+}`,
+          headersRedacted: `Listener: MQTT 5.0 Reverse Proxy (127.0.0.1:1883 -> broker.iot.local:1883)
+Matched wildcard rule: telemetry/device/+`,
+          headersRaw: `Listener: MQTT 5.0 Reverse Proxy (127.0.0.1:1883 -> broker.iot.local:1883)
+Matched wildcard rule: telemetry/device/+`,
+          curl: `proxylens protocol replay --protocol mqtt --topic 'telemetry/device/42' --payload '{"battery_pct":87}'`
+        },
+        {
+          id: 1,
+          method: 'CONNECT',
+          status: 200,
+          statusClass: 'st-muted',
+          host: 'payments.apple.com',
+          path: ':443',
+          rule: 'PASSTHROUGH',
+          ruleClass: 'st-muted',
+          time: '0 ms',
+          url: 'https://payments.apple.com:443',
+          bodyRedacted: `Selective SSL Passthrough active.
+payments.apple.com is not in ssl_proxying include list, so TLS handshake and certificates pass through untouched without breaking certificate pinning.`,
+          bodyRaw: `Selective SSL Passthrough active.
+payments.apple.com is not in ssl_proxying include list, so TLS handshake and certificates pass through untouched without breaking certificate pinning.`,
+          schemaRedacted: `{
+  "tls_mode": "passthrough",
+  "decrypted": false,
+  "reason": "Host not in selective include list"
+}`,
+          schemaRaw: `{
+  "tls_mode": "passthrough",
+  "decrypted": false,
+  "reason": "Host not in selective include list"
+}`,
+          headersRedacted: `Mode: Selective SSL Proxying (default)
+Tunnel bytes forwarded: 4.8 KB (encrypted end-to-end)`,
+          headersRaw: `Mode: Selective SSL Proxying (default)
+Tunnel bytes forwarded: 4.8 KB (encrypted end-to-end)`,
+          curl: `# Passthrough tunnel (no MITM decryption applied to payments.apple.com)`
+        }
+      ];
+
+      const SCENARIOS = {
+        mock: {
+          flowId: 6,
+          view: 'body',
+          call: 'map_local(action="add", host="api.foodapp.dev", path="/v2/checkout/apply-coupon", status=201)'
+        },
+        redact: {
+          flowId: 5,
+          view: 'schema',
+          call: 'traffic_to_dict(flow_id=5, format="compact_schema") -> redaction=default_on'
+        },
+        error: {
+          flowId: 4,
+          view: 'body',
+          call: 'traffic_sequence(status_min=400) + network_throttle(profile="3g", host="checkout.foodapp.dev")'
+        },
+        mqtt: {
+          flowId: 2,
+          view: 'body',
+          call: 'protocol_listeners(action="add", protocol="mqtt", listen_port=1883) + protocol_rules(topic="telemetry/device/+")'
+        }
+      };
+
+      let selectedFlowId = 6;
+      let selectedView = 'body';
+      const flowTableBody = document.getElementById('flowTableBody');
+      const flowFilter = document.getElementById('flowFilter');
+      const redactToggle = document.getElementById('redactToggle');
+      const inspectorUrl = document.getElementById('inspectorUrl');
+      const inspectorOutput = document.getElementById('inspectorOutput');
+      const scenarioCall = document.getElementById('scenarioCall');
+      const copyFlowBtn = document.getElementById('copyFlowBtn');
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      }
+
+      function highlightTokens(raw) {
+        return escapeHtml(raw)
+          .replace(/\[\[R:(.*?)\]\]/g, '<span class="tok-redact">$1</span>')
+          .replace(/\[\[E:(.*?)\]\]/g, '<span class="tok-exposed">$1</span>');
+      }
+
+      function renderFlows() {
+        const q = flowFilter.value.trim().toLowerCase();
+        const visible = FLOWS.filter((f) => {
+          if (!q) return true;
+          return (f.host + f.path + f.method + f.status + f.rule).toLowerCase().includes(q);
+        });
+        if (visible.length && !visible.some((f) => f.id === selectedFlowId)) {
+          selectedFlowId = visible[0].id;
+        }
+        flowTableBody.innerHTML = visible.map((f) => `
+          <tr class="flow-row" data-flow-id="${f.id}" tabindex="0" aria-selected="${f.id === selectedFlowId}">
+            <td class="st-muted">${f.id}</td>
+            <td class="${f.statusClass}">${f.method}</td>
+            <td class="${f.statusClass}">${f.status}</td>
+            <td class="flow-path" title="${f.host}${f.path}">${f.host}${f.path}</td>
+            <td class="${f.ruleClass}">${f.rule}</td>
+            <td class="st-muted">${f.time}</td>
+          </tr>
+        `).join('');
+        renderInspector();
+      }
+
+      function renderInspector() {
+        const flow = FLOWS.find((f) => f.id === selectedFlowId) || FLOWS[0];
+        const redacted = redactToggle.checked;
+        inspectorUrl.textContent = `${flow.method} ${flow.url}`;
+
+        let text = '';
+        if (selectedView === 'body') text = redacted ? flow.bodyRedacted : flow.bodyRaw;
+        if (selectedView === 'schema') text = redacted ? flow.schemaRedacted : flow.schemaRaw;
+        if (selectedView === 'headers') text = redacted ? flow.headersRedacted : flow.headersRaw;
+        if (selectedView === 'curl') text = flow.curl;
+        inspectorOutput.innerHTML = highlightTokens(text);
+
+        document.querySelectorAll('.wb-subtabs button').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.dataset.view === selectedView));
+        });
+      }
+
+      flowTableBody.addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-flow-id]');
+        if (!row) return;
+        selectedFlowId = Number(row.dataset.flowId);
+        renderFlows();
+      });
+
+      flowTableBody.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const row = e.target.closest('tr[data-flow-id]');
+        if (!row) return;
+        e.preventDefault();
+        selectedFlowId = Number(row.dataset.flowId);
+        renderFlows();
+      });
+
+      document.querySelectorAll('.wb-subtabs button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedView = btn.dataset.view;
+          renderInspector();
+        });
+      });
+
+      flowFilter.addEventListener('input', renderFlows);
+      redactToggle.addEventListener('change', renderInspector);
+
+      document.querySelectorAll('[data-scenario]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sc = SCENARIOS[btn.dataset.scenario];
+          if (!sc) return;
+          document.querySelectorAll('[data-scenario]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          flowFilter.value = '';
+          selectedFlowId = sc.flowId;
+          selectedView = sc.view;
+          scenarioCall.textContent = sc.call;
+          renderFlows();
+        });
+      });
+
+      copyFlowBtn.addEventListener('click', async () => {
+        const flow = FLOWS.find((f) => f.id === selectedFlowId) || FLOWS[0];
+        try {
+          await navigator.clipboard.writeText(flow.curl);
+          copyFlowBtn.textContent = 'Copied';
+          setTimeout(() => { copyFlowBtn.textContent = 'Copy cURL'; }, 1400);
+        } catch {
+          copyFlowBtn.textContent = 'Copy failed';
+          setTimeout(() => { copyFlowBtn.textContent = 'Copy cURL'; }, 1400);
+        }
+      });
+
+      renderFlows();
+
+      // 5. Interactive 33 MCP Tools Explorer
+      const CAT_LABELS = {
+        core: 'Core & Mobile',
+        inspect: 'Traffic & Grep',
+        rules: 'Mocks & Rules',
+        proto: 'Multi-Protocol',
+        security: 'Security & Export'
+      };
+
+      const MCP_TOOLS = [
+        { name: 'proxy_control', cat: 'core', desc: 'Start, stop, restart, inspect status, or configure the local proxy daemon port, recording toggle, and max capture body bytes.', prompt: 'Start ProxyLens on port 8888 with Web Inspector on 8889 and verify recording is enabled.' },
+        { name: 'ca_certificate', cat: 'core', desc: 'Inspect, regenerate, and export Root CA certs (.pem, .crt, .cer, Android hash, iOS .mobileconfig) or fetch Chrome SPKI hashes and curl/Node/Python snippets.', prompt: 'Export the ProxyLens Root CA as an iOS .mobileconfig profile and show the Chrome SPKI SHA-256 pin.' },
+        { name: 'ssl_proxying', cat: 'core', desc: 'Enable or disable HTTPS decryption selectively per host wildcard live without restarting the proxy, plus exclude lists and mTLS client certs.', prompt: 'Enable selective SSL decryption for *.api.myapp.dev while leaving payments.apple.com on passthrough.' },
+        { name: 'browser_chrome', cat: 'core', desc: 'Launch, navigate, evaluate JS, or close an isolated Chrome browser pre-configured to route through ProxyLens and trust its Root CA via SPKI pin.', prompt: 'Launch an isolated Chrome session routed through ProxyLens and open https://staging.myapp.dev/checkout.' },
+        { name: 'mobile_setup', cat: 'core', desc: 'Automate Android ADB reverse and CA push, iOS Simulator keychain certificate installation via xcrun simctl, and physical iOS LAN profiles.', prompt: 'Configure the booted iOS Simulator to trust the ProxyLens Root CA and verify mobile connectivity.' },
+        { name: 'network_routing', cat: 'core', desc: 'Manage reverse proxies (local port to remote target), external upstream proxy chaining, and client IP access control lists.', prompt: 'Add a reverse proxy forwarding local port 9000 to https://staging.api.myapp.dev and restrict ACL to loopback.' },
+        { name: 'session_manage', cat: 'inspect', desc: 'Create, list, switch, clear, or delete filesystem capture sessions in custom workspace paths and annotate or tag individual flows.', prompt: 'Create a new capture session named checkout-regression-debug and tag flow 5 as verified.' },
+        { name: 'focus_and_filter', cat: 'inspect', desc: 'Configure Focused Hosts and Recording Include/Exclude rules to filter out analytics and noisy background telemetry.', prompt: 'Focus traffic on api.myapp.dev and exclude *.google-analytics.com from recording.' },
+        { name: 'traffic_sequence', cat: 'inspect', desc: 'List captured HTTP, HTTPS, and CONNECT flows chronologically with method, host, status, and duration filters.', prompt: 'List the last 15 captured flows on api.myapp.dev that returned HTTP 4xx or 5xx.' },
+        { name: 'traffic_structure', cat: 'inspect', desc: 'Browse captured traffic grouped hierarchically by origin and path with request counts, error rates, bytes, and p95 latency.', prompt: 'Show the structure view of our current session sorted by p95 latency and error rate.' },
+        { name: 'traffic_inspect', cat: 'inspect', desc: 'Inspect timings, TLS/ALPN metadata, headers, applied rules, disk paths, response schema, and line-ranged body previews for a single flow.', prompt: 'Inspect flow #4 headers, TLS info, applied rules, and the first 40 lines of the response body.' },
+        { name: 'traffic_grep', cat: 'inspect', desc: 'Run fast regex or literal grep across decompressed, pretty-printed request/response bodies, headers, and WebSocket frames.', prompt: 'Grep the current session for INVALID_DELIVERY_SLOT across all response bodies.' },
+        { name: 'traffic_diff', cat: 'inspect', desc: 'Compare two captured flows side-by-side across URL, status, request/response headers, and structural dictionary body diff.', prompt: 'Diff flow #2 against flow #6 and highlight every changed header and JSON field.' },
+        { name: 'traffic_stream_frames', cat: 'inspect', desc: 'Inspect captured WebSocket frames or Server-Sent Events (SSE) chunks sequentially for streaming flows.', prompt: 'Show the last 10 WebSocket frames on flow #3 and check for dropped ack events.' },
+        { name: 'traffic_to_dict', cat: 'inspect', desc: 'Convert JSON, NDJSON, GraphQL, SSE, form, multipart, XML, HTML, or JWT payloads into normalized dicts or compact type schemas.', prompt: 'Return the compact JSON schema for flow #5 so we can inspect its shape without loading the full payload.' },
+        { name: 'traffic_query_dict', cat: 'inspect', desc: 'Query multi-megabyte captured payloads using dot-paths, slices, wildcards, and recursive key search like data.items[0:5].id.', prompt: 'Query flow #6 with payment_methods[*].type to list every enabled payment method.' },
+        { name: 'traffic_transform_script', cat: 'inspect', desc: 'Run custom Python extraction or conversion scripts over one or multiple captured flows and save artifacts to transforms/.', prompt: 'Run a transform script over all /v2/restaurants flows to extract unique menu item IDs and prices.' },
+        { name: 'map_local', cat: 'rules', desc: 'Mock matching URLs with a local file, directory tree, or inline JSON/HTML payload with custom HTTP status, CORS headers, and latency.', prompt: 'Mock POST https://api.myapp.dev/v2/checkout/apply-coupon with HTTP 201 and a 120 INR discount JSON payload.' },
+        { name: 'map_remote', cat: 'rules', desc: 'Redirect matching requests to another scheme, host, port, or path such as routing production API calls to localhost:3000.', prompt: 'Map https://api.myapp.dev/v2/cart/* to http://127.0.0.1:3000/v2/cart/* so the iOS app hits my local backend.' },
+        { name: 'rewrite_rules', cat: 'rules', desc: 'Modify request or response headers, URLs, query parameters, HTTP status codes, or regex body patterns live at runtime.', prompt: 'Add a rewrite rule injecting x-qa-build: ios-sim-18.2 on all requests to api.myapp.dev.' },
+        { name: 'breakpoints', cat: 'rules', desc: 'Pause matching live in-flight requests or responses, list pending paused flows, and resume with edited payloads or abort.', prompt: 'Set a response breakpoint on /v2/payment/confirm, pause the next call, and flip status to 503.' },
+        { name: 'script_hooks', cat: 'rules', desc: 'Attach local Python hooks (on_request / on_response) for dynamic or stateful mocking loaded strictly from local rules.json.', prompt: 'List active local script hooks configured in rules.json for the current session.' },
+        { name: 'network_throttle', cat: 'rules', desc: 'Simulate 3G, 4G, 56k, ADSL, lossy Wi-Fi, offline, or custom bandwidth, latency, jitter, and fault injection globally or per host.', prompt: 'Throttle checkout.myapp.dev to a 3G profile with 220ms latency so we can test timeout handling.' },
+        { name: 'block_allow_list', cat: 'rules', desc: 'Drop connections or return 403/404 for blocked domains, or restrict proxy traffic to an explicit allow list.', prompt: 'Block requests to crashlytics.myapp.dev with a connection drop while testing offline recovery.' },
+        { name: 'dns_spoof', cat: 'rules', desc: 'Map hostnames to custom IPs and ports inside ProxyLens without editing /etc/hosts or needing root privileges.', prompt: 'Spoof api.staging.local to resolve to 127.0.0.1 inside ProxyLens.' },
+        { name: 'cache_and_cookies', cat: 'rules', desc: 'Disable HTTP caching (strip ETag/If-None-Match) or strip Cookie and Set-Cookie headers globally or per selected host.', prompt: 'Enable No Caching on cdn.myapp.dev so fresh assets load on every test run.' },
+        { name: 'mirror_tool', cat: 'rules', desc: 'Automatically mirror live responses from matching hosts into a local URL folder hierarchy ready for offline replay or Map Local.', prompt: 'Mirror static responses from cdn.myapp.dev into our session mirror folder.' },
+        { name: 'request_compose_repeat', cat: 'inspect', desc: 'Compose new requests, edit and replay captured flows, or run concurrent burst load tests with p50/p95/p99 latency stats.', prompt: 'Replay flow #4 ten times with concurrency 5 and report p50, p95, and p99 latency.' },
+        { name: 'import_export', cat: 'security', desc: 'Import or export HAR 1.2 archives, generate cURL/Python/JS snippets, synthesize OpenAPI 3.1 specs, and export full Rule Profiles.', prompt: 'Export the current session as a HAR 1.2 archive and generate a clean OpenAPI 3.1 spec.' },
+        { name: 'protocol_listeners', cat: 'proto', desc: 'Enable SOCKS5, DNS Proxy, and reverse TCP/TLS/UDP listeners for MQTT/MQTTS, Redis RESP, CoAP, STOMP, or custom binary protocols.', prompt: 'Start an MQTT reverse proxy listener on port 1883 targeting broker.iot.local:1883.' },
+        { name: 'protocol_rules', cat: 'proto', desc: 'Rewrite or drop MQTT PUBLISH packets by topic wildcard (+/#), mutate Socket.IO/GraphQL-WS/STOMP frames, or inject stream latency.', prompt: 'Add an MQTT rule matching telemetry/device/+ that injects 150ms latency.' },
+        { name: 'protocol_inspect_replay', cat: 'proto', desc: 'Inspect or grep decoded multi-protocol frames and inject live MQTT PUBLISH packets, TCP/UDP probes, or DNS queries.', prompt: 'Replay an MQTT PUBLISH packet to telemetry/device/42 with battery_pct set to 15.' },
+        { name: 'redaction', cat: 'security', desc: 'Configure default-on automatic secret and token redaction across persisted headers, cookies, query params, JWTs, and JSON schemas.', prompt: 'Show current redaction rules and add x-internal-session to the custom redacted header list.' }
+      ];
+
+      let activeToolCat = 'all';
+      let selectedToolName = 'ssl_proxying';
+      const toolList = document.getElementById('toolList');
+      const toolSearch = document.getElementById('toolSearch');
+      const tdName = document.getElementById('tdName');
+      const tdDesc = document.getElementById('tdDesc');
+      const tdCatLabel = document.getElementById('tdCatLabel');
+      const tdPrompt = document.getElementById('tdPrompt');
+      const tdCopyBtn = document.getElementById('tdCopyBtn');
+
+      function renderTools() {
+        const q = toolSearch.value.trim().toLowerCase();
+        const filtered = MCP_TOOLS.filter((t) => {
+          const catOk = activeToolCat === 'all' || t.cat === activeToolCat;
+          if (!catOk) return false;
+          if (!q) return true;
+          return (t.name + ' ' + t.desc + ' ' + CAT_LABELS[t.cat]).toLowerCase().includes(q);
+        });
+
+        if (filtered.length && !filtered.some((t) => t.name === selectedToolName)) {
+          selectedToolName = filtered[0].name;
+        }
+
+        toolList.innerHTML = filtered.length
+          ? filtered.map((t) => `
+            <button type="button" class="tool-row" role="option" data-tool="${t.name}" aria-selected="${t.name === selectedToolName}">
+              <span class="tool-row-name">${t.name}</span>
+              <span class="tool-row-cat">${CAT_LABELS[t.cat]}</span>
+            </button>
+          `).join('')
+          : '<div style="padding:1.25rem;color:var(--ink-muted);grid-column:1/-1;">No matching MCP tools. Try another keyword.</div>';
+
+        const active = MCP_TOOLS.find((t) => t.name === selectedToolName) || MCP_TOOLS[0];
+        tdName.textContent = active.name;
+        tdDesc.textContent = active.desc;
+        tdCatLabel.textContent = CAT_LABELS[active.cat];
+        tdPrompt.textContent = '"' + active.prompt + '"';
+      }
+
+      document.getElementById('toolCategoryBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cat]');
+        if (!btn) return;
+        activeToolCat = btn.dataset.cat;
+        document.querySelectorAll('#toolCategoryBar button').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        renderTools();
+      });
+
+      toolList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tool]');
+        if (!btn) return;
+        selectedToolName = btn.dataset.tool;
+        renderTools();
+      });
+
+      toolSearch.addEventListener('input', renderTools);
+
+      tdCopyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(tdPrompt.textContent);
+          tdCopyBtn.textContent = 'Copied';
+          setTimeout(() => { tdCopyBtn.textContent = 'Copy prompt'; }, 1400);
+        } catch {
+          tdCopyBtn.textContent = 'Copy failed';
+          setTimeout(() => { tdCopyBtn.textContent = 'Copy prompt'; }, 1400);
+        }
+      });
+
+      renderTools();
+
+      // 6. Filesystem Artifact Explorer
+      const FS_SAMPLES = {
+        meta: {
+          title: 'flows/000016_POST_api.foodapp.dev_apply-coupon/meta.json',
+          code: `{
+  "flow_id": 16,
+  "method": "POST",
+  "url": "https://api.foodapp.dev/v2/checkout/apply-coupon",
+  "status_code": 201,
+  "duration_ms": 2.1,
+  "tls": { "version": "TLSv1.3", "alpn": "h2", "decrypted": true },
+  "applied_rules": ["map_local:ml_coupon_201", "rewrite:inject_qa_headers"],
+  "redaction_enabled": true
+}`
+        },
+        headers: {
+          title: 'flows/000016_POST_api.foodapp.dev_apply-coupon/request_headers.json',
+          code: `{
+  "headers": {
+    "host": "api.foodapp.dev",
+    "content-type": "application/json",
+    "x-qa-build": "ios-sim-18.2",
+    "authorization": "[REDACTED:bearer_jwt:len=191]"
+  },
+  "cookies": {
+    "sid": "[REDACTED:cookie:len=24]"
+  },
+  "query_params": { "locale": "en_IN" }
+}`
+        },
+        body: {
+          title: 'flows/000016_POST_api.foodapp.dev_apply-coupon/response_body.txt',
+          code: `{
+  "order_preview_id": "ord_mock_2026_991",
+  "status": "coupon_applied",
+  "coupon_code": "FREEDELIVERY",
+  "subtotal_inr": 420,
+  "discount_inr": 120,
+  "payable_inr": 300,
+  "payment_token": "[REDACTED:secret:len=38]"
+}`
+        },
+        schema: {
+          title: 'flows/000016_POST_api.foodapp.dev_apply-coupon/response_schema.json',
+          code: `{
+  "order_preview_id": "string(len=17)",
+  "status": "string(len=14)",
+  "coupon_code": "string(len=12)",
+  "subtotal_inr": "int",
+  "discount_inr": "int",
+  "payable_inr": "int",
+  "payment_token": "string(redacted, type=secret, len=38)"
+}`
+        },
+        ws: {
+          title: 'flows/000016_POST_api.foodapp.dev_apply-coupon/websocket_frames.jsonl',
+          code: `{"seq":1,"ts":"2026-12-31T05:34:14Z","dir":"in","op":"text","payload":{"event":"rider_assigned","eta_sec":480}}
+{"seq":2,"ts":"2026-12-31T05:34:15Z","dir":"out","op":"text","payload":{"event":"ack","token":"[REDACTED:secret:len=32]"}}
+{"seq":3,"ts":"2026-12-31T05:34:19Z","dir":"in","op":"text","payload":{"event":"location","lat":28.6139,"lng":77.2090}}`
+        }
+      };
+
+      const fsTitle = document.getElementById('fsPreviewTitle');
+      const fsCode = document.getElementById('fsPreviewCode');
+
+      function selectFsFile(key) {
+        const sample = FS_SAMPLES[key] || FS_SAMPLES.meta;
+        fsTitle.textContent = sample.title;
+        fsCode.textContent = sample.code;
+        document.querySelectorAll('.fs-file').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.dataset.file === key));
+        });
+      }
+
+      document.querySelectorAll('.fs-file').forEach((btn) => {
+        btn.addEventListener('click', () => selectFsFile(btn.dataset.file));
+      });
+      selectFsFile('meta');
+
+      // 7. Generic Copy Buttons
+      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const target = document.getElementById(btn.dataset.copyTarget);
+          if (!target) return;
+          try {
+            await navigator.clipboard.writeText(target.textContent.trim());
+            const prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = prev; }, 1400);
+          } catch {
+            btn.textContent = 'Copy failed';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
           }
         });
       });
-
-      panels.forEach((panel, idx) => {
-        panel.addEventListener("beforematch", () => {
-          if (tabs[idx]) selectTab(tabs[idx]);
-        });
-      });
-    }
-
-    // Copy buttons for install commands
-    for (const btn of document.querySelectorAll("[data-copy-target]")) {
-      btn.addEventListener("click", async () => {
-        const pre = document.getElementById(btn.dataset.copyTarget);
-        if (!pre) return;
-        try {
-          await navigator.clipboard.writeText(pre.textContent.trim());
-          btn.textContent = "Copied";
-          setTimeout(() => { btn.textContent = "Copy"; }, 1400);
-        } catch {
-          btn.textContent = "Select & copy";
-          setTimeout(() => { btn.textContent = "Copy"; }, 1600);
-        }
-      });
-    }
+    })();
   </script>
 </body>
 </html>
