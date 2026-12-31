@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://robs12134.github.io/proxylens/sitemap.xml

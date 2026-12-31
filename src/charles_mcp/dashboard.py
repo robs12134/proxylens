@@ -528,7 +528,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     function buildCurlFromDetail(detail) {
       const m = (detail && detail.meta) || {};
       const hdrs = ((detail && detail.request_headers) || {}).headers || {};
-      const shQuote = s => "'" + String(s).replace(/'/g, "'\"'\"'") + "'";
+      const shQuote = s => "'" + String(s).replace(/'/g, "'\\\\''") + "'";
       const parts = ["curl", "-X", shQuote(m.method || "GET")];
       for (const [k, v] of Object.entries(hdrs)) {
         if (["host", "content-length", "connection"].includes(k.toLowerCase())) continue;

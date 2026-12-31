@@ -1,12 +1,17 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="ProxyLens — AI-Native HTTP/HTTPS/WebSocket Debugging Proxy for MCP" width="100%" />
+  <img src="assets/banner.jpg" alt="ProxyLens: Open-source Charles Proxy alternative for AI agents and mobile developers with 33 MCP tools, CLI, Live Web Inspector, and default-on secret redaction" width="100%" />
 </p>
 
 <p align="center">
-  <strong>Enterprise-grade multi-protocol debugging proxy for AI agents and engineering teams — supporting HTTP/1.1, HTTP/2, HTTPS, WebSockets, SSE, MQTT/MQTTS, gRPC/Protobuf, Socket.IO, GraphQL-WS, SignalR, STOMP, JSON-RPC/MCP, Redis RESP, CoAP/UDP, DNS Proxy, and SOCKS5.</strong>
+  <strong>Open-source multi-protocol debugging proxy for AI coding agents and mobile/API developers.</strong><br />
+  <a href="https://robs12134.github.io/proxylens/"><strong>Website &amp; Interactive Docs</strong></a> &middot;
+  <a href="https://pypi.org/project/proxylens/"><strong>PyPI</strong></a> &middot;
+  <a href="https://lobehub.com/mcp/robs12134-proxylens"><strong>LobeHub MCP</strong></a> &middot;
+  <a href="https://github.com/robs12134/proxylens/releases"><strong>Releases</strong></a>
 </p>
 
 <p align="center">
+  <a href="https://robs12134.github.io/proxylens/"><img src="https://img.shields.io/badge/Docs-robs12134.github.io%2Fproxylens-0B5FFF?style=flat-square" alt="ProxyLens Website" /></a>
   <a href="https://pypi.org/project/proxylens/"><img src="https://img.shields.io/pypi/v/proxylens?style=flat-square&logo=pypi&logoColor=white&color=3776AB" alt="PyPI Version" /></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20Stdio%20(33%20Tools)-6366f1?style=flat-square" alt="MCP Stdio 33 Tools" />
@@ -19,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/demo.gif" alt="ProxyLens walkthrough — Live Web Inspector, Compact JSON Schema View, and Root CA Onboarding Portal" width="100%" />
+  <img src="assets/demo.gif" alt="ProxyLens walkthrough: Live Web Inspector, Redacted JSON Schema View, Root CA Onboarding Portal, and Architecture Blueprint" width="100%" />
 </p>
 
 ---

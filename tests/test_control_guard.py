@@ -160,3 +160,28 @@ async def test_control_api_optional_auth_for_reads(tmp_path: Path, monkeypatch: 
         assert (await client.get("/rules")).status == 401
         assert (await client.get("/api/flows", headers={"Authorization": "Bearer tok_reads_999"})).status == 200
         assert (await client.get("/rules", headers={"X-ProxyLens-Token": "tok_reads_999"})).status == 200
+
+
+def test_dashboard_inline_script_syntax() -> None:
+    """Guard against broken JS string escapes inside DASHBOARD_HTML."""
+    import re
+    import shutil
+    import subprocess
+    import tempfile
+
+    from charles_mcp.dashboard import DASHBOARD_HTML
+
+    m = re.search(r"<script>(.*?)</script>", DASHBOARD_HTML, re.S)
+    assert m is not None
+    script = m.group(1)
+    assert "shQuote" in script
+    # Ensure shell-quote helper doesn't contain unescaped broken quote syntax
+    assert "\"'\"'\"'" not in script
+
+    node = shutil.which("node")
+    if node:
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=True) as f:
+            f.write(script)
+            f.flush()
+            res = subprocess.run([node, "--check", f.name], capture_output=True, text=True)
+            assert res.returncode == 0, f"Dashboard JS syntax error: {res.stderr}"
